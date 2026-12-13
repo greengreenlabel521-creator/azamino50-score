@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>あざみ野FC スコア記録アプリ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        afc: {
+                            navy: '#1A234E',
+                            navyDark: '#111736',
+                            navyLight: '#283675',
+                            gold: '#CBB98A',
+                            goldDark: '#B59F68',
+                            goldLight: '#F6F1E4',
+                            pink: '#D81B7A',
+                            pinkDark: '#B31363',
+                            pinkLight: '#FCE8F2',
+                            bg: '#F4F6FA'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #F4F6FA;
+            color: #1A234E;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overflow-x: hidden;
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        body.screenshot-active {
+            background-color: #111736;
+            padding-bottom: 0;
+            overflow: hidden;
+            height: 100dvh;
+        }
+        .afc-header-bg {
+            background: linear-gradient(150deg, #111736 0%, #1A234E 60%, #243069 100%);
+            border-bottom: 2px solid #CBB98A;
+        }
+        .afc-poster-bg {
+            background: linear-gradient(165deg, #111736 0%, #1A234E 55%, #161F46 100%);
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .tap-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+        .tap-btn:active {
+            transform: scale(0.94);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBB98A;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 固定ヘッダー（あざみ野FC エンブレム＆フルワイド大会名） ==================== -->
+    <header id="app-header" class="afc-header-bg text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-md mx-auto px-3 pt-2.5 pb-2 space-y-1.5">
+            <!-- 1段目：エンブレム ＋ 日時・ルール設定 ＋ 右側アクションボタン群 -->
+            <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="openEventModal()" class="flex items-center gap-2 text-left min-w-0 flex-1 active:opacity-80">
+                    <!-- あざみ野FC SVGエンブレム -->
+                    <div class="w-9 h-10 shrink-0 flex items-center justify-center drop-shadow-md">
+                        <svg viewBox="0 0 120 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="あざみ野FC エンブレム">
+                            <path d="M12,18 Q60,4 108,18 L104,72 Q98,112 60,134 Q22,112 16,72 Z" fill="#1A234E" stroke="#CBB98A" stroke-width="5.2" stroke-linejoin="round"/>
+                            <g fill="none" stroke="#D81B7A" stroke-width="4.4" stroke-linecap="round">
+                                <path d="M60,52 C53,23 67,23 60,52" />
+                                <path d="M56,53 C42,26 51,22 56,53" />
+                                <path d="M64,53 C78,26 69,22 64,53" />
+                                <path d="M51,55 C29,35 36,28 51,55" />
+                                <path d="M69,55 C91,35 84,28 69,55" />
+                                <path d="M47,58 C20,48 23,40 47,58" />
+                                <path d="M73,58 C100,48 97,40 73,58" />
+                            </g>
+                            <path d="M42,60 Q60,53 78,60 L75,66 Q60,60 45,66 Z" fill="#CBB98A"/>
+                            <path d="M25,55 Q23,93 48,113 Q30,90 25,55 Z" fill="#CBB98A"/>
+                            <path d="M95,55 Q97,93 72,113 Q90,90 95,55 Z" fill="#CBB98A"/>
+                            <path d="M35,70 L42,67 L78,67 L85,70 L82,92 Q78,105 60,113 Q42,105 38,92 Z" fill="#1A234E" stroke="#CBB98A" stroke-width="2.5"/>
+                            <text x="60" y="77" text-anchor="middle" fill="#CBB98A" font-family="Inter, sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.5">1980</text>
+                            <path d="M42,98 L50,80 L61,107 L57,107 L50,87 L45,98 Z" fill="#FFFFFF"/>
+                            <rect x="45" y="92" width="8" height="2.3" fill="#FFFFFF"/>
+                            <text x="68" y="98" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="15.5">FC</text>
+                            <circle cx="60" cy="119" r="8.5" fill="#CBB98A" stroke="#1A234E" stroke-width="1.5"/>
+                            <path d="M54,114 Q60,118 66,114 M53,120 Q60,116 67,120 M56,125 Q60,121 64,125 M60,111 L60,127" stroke="#1A234E" stroke-width="1.2" fill="none"/>
+                        </svg>
+                    </div>
+
+                    <!-- メタ情報＆設定リンク -->
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-extrabold text-afc-gold tracking-wider leading-none mb-1">
+                            <span id="header-team-label">あざみ野FC</span> SCOREBOOK
+                        </div>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <span id="header-date" class="bg-afc-navyDark text-afc-gold text-[10px] font-bold px-1.5 py-0.5 rounded border border-afc-gold/40 tabular-nums">2026/12/10</span>
+                            <span id="header-format-badge" class="bg-afc-pink text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-2xs">8人制・15分1本</span>
+                            <span class="text-[10px] text-afc-gold underline inline-flex items-center gap-0.5 ml-0.5">
+                                <i data-lucide="settings" class="w-2.5 h-2.5"></i> 設定
+                            </span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- 右：大会保存 / スクショ / メモ出力 -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="saveCurrentTournamentToHistory()" class="tap-btn bg-afc-navyLight hover:bg-afc-navy text-afc-gold font-extrabold text-[10px] px-2 py-1.5 rounded-xl shadow-md flex flex-col items-center justify-center border border-afc-gold/60 leading-tight" title="履歴に保存">
+                        <i data-lucide="bookmark" class="w-3.5 h-3.5 mb-0.5"></i>
+                        <span>大会保存</span>
+                    </button>
+                    <button type="button" onclick="openScreenshotMode()" class="tap-btn bg-afc-pink hover:bg-afc-pinkDark text-white font-extrabold text-[10px] px-2 py-1.5 rounded-xl shadow-md flex flex-col items-center justify-center border border-white/25 leading-tight" title="スクショ表示">
+                        <span class="text-[11px] leading-none mb-0.5">📸</span>
+                        <span>スクショ</span>
+                    </button>
+                    <button type="button" onclick="openCopyModal()" class="tap-btn bg-afc-gold hover:bg-afc-goldDark text-afc-navy font-extrabold text-[10px] px-2 py-1.5 rounded-xl shadow-md flex flex-col items-center justify-center border border-white/30 leading-tight" title="iPhoneメモ用コピー">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 mb-0.5"></i>
+                        <span>メモ出力</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2段目：独立した専用行（横幅フルサイズ w-full）の大会名表示領域 -->
+            <button type="button" onclick="openEventModal()" id="header-title-box" class="w-full block text-left bg-afc-navyDark/75 hover:bg-afc-navyDark border border-afc-gold/45 rounded-xl px-2.5 py-1.5 overflow-hidden active:opacity-85">
+                <div class="flex items-center justify-between gap-1.5 w-full min-w-0">
+                    <div id="header-title-inner" class="flex-1 min-w-0 overflow-hidden">
+                        <h1 id="header-title" class="text-sm sm:text-base font-black tracking-tight text-white inline-block whitespace-nowrap leading-snug">
+                            ◯◯大会
+                        </h1>
+                    </div>
+                    <i data-lucide="pencil" class="w-3 h-3 text-afc-gold/70 shrink-0"></i>
+                </div>
+            </button>
+        </div>
+
+        <!-- 4タブナビゲーション：試合記録 / 大会履歴 / 選手登録 / 個人成績 -->
+        <div class="max-w-md mx-auto px-1 flex border-t border-afc-gold/25 bg-afc-navyDark/60">
+            <button type="button" id="tab-matches" onclick="switchTab('matches')" class="flex-1 py-2 text-[11px] font-extrabold border-b-3 border-afc-pink text-white transition flex items-center justify-center gap-1">
+                <i data-lucide="trophy" class="w-3.5 h-3.5 text-afc-gold"></i> 試合記録(<span id="match-count">0</span>)
+            </button>
+            <button type="button" id="tab-history" onclick="switchTab('history')" class="flex-1 py-2 text-[11px] font-extrabold border-b-3 border-transparent text-afc-gold/75 hover:text-white transition flex items-center justify-center gap-1">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i> 大会履歴(<span id="history-count">0</span>)
+            </button>
+            <button type="button" id="tab-players" onclick="switchTab('players')" class="flex-1 py-2 text-[11px] font-extrabold border-b-3 border-transparent text-afc-gold/75 hover:text-white transition flex items-center justify-center gap-1">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> 選手(<span id="player-count">0</span>)
+            </button>
+            <button type="button" id="tab-stats" onclick="switchTab('stats')" class="flex-1 py-2 text-[11px] font-extrabold border-b-3 border-transparent text-afc-gold/75 hover:text-white transition flex items-center justify-center gap-1">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> 個人成績
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== メインコンテンツ（通常入力モード） ==================== -->
+    <main id="app-main" class="max-w-md mx-auto px-3 pt-3.5">
+
+        <!-- ==================== 1. 試合記録タブ ==================== -->
+        <div id="view-matches" class="space-y-4">
+            <!-- 本日の戦績サマリー＆新規大会・TRM切替 -->
+            <div class="bg-white rounded-2xl p-3 shadow-xs border border-afc-gold/70">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-afc-navy flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-afc-pink"></span>
+                        <span>本日の戦績（自動集計）</span>
+                    </span>
+                    <button type="button" onclick="openPresetModal()" class="tap-btn text-[11px] font-extrabold text-afc-navy bg-afc-goldLight hover:bg-afc-gold/30 px-2.5 py-1 rounded-lg border border-afc-gold flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3 h-3 text-afc-pink"></i> 新規大会 / TRM切替
+                    </button>
+                </div>
+                <div class="grid grid-cols-6 gap-1 text-center bg-afc-bg rounded-xl p-2 border border-slate-200/80">
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold">勝</div>
+                        <div id="stat-win" class="text-sm font-black text-afc-pink tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold">分</div>
+                        <div id="stat-draw" class="text-sm font-black text-slate-600 tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold">敗</div>
+                        <div id="stat-loss" class="text-sm font-black text-afc-navy tabular-nums">0</div>
+                    </div>
+                    <div class="border-l border-slate-200">
+                        <div class="text-[10px] text-slate-500 font-bold">総得点</div>
+                        <div id="stat-gf" class="text-sm font-black text-afc-navy tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold">総失点</div>
+                        <div id="stat-ga" class="text-sm font-black text-slate-600 tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold">得失</div>
+                        <div id="stat-gd" class="text-sm font-black text-afc-navy tabular-nums">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 試合カード一覧 -->
+            <div id="matches-container" class="space-y-4"></div>
+
+            <!-- 試合追加ボタン -->
+            <button type="button" onclick="addNewMatch()" class="tap-btn w-full py-3.5 rounded-2xl border-2 border-dashed border-afc-gold bg-white hover:bg-afc-goldLight/60 text-afc-navy font-extrabold text-sm flex items-center justify-center gap-2 shadow-2xs">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-afc-pink"></i> 試合を追加する
+            </button>
+
+            <!-- 大会最終結果＆履歴蓄積ボタン -->
+            <div class="bg-afc-navy text-white rounded-2xl p-3.5 shadow-md border border-afc-gold/70 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <i data-lucide="award" class="w-4 h-4 text-afc-gold"></i>
+                        <span class="font-extrabold text-xs sm:text-sm">最終順位・結果</span>
+                    </div>
+                    <input type="text" id="final-result-input" placeholder="例：優勝、◯◯ブロック1位"
+                        onchange="updateEventField('finalResult', this.value)"
+                        class="w-44 sm:w-48 bg-white text-afc-navy font-bold text-xs rounded-xl px-3 py-2 focus:outline-none border border-afc-gold">
+                </div>
+                <button type="button" onclick="saveCurrentTournamentToHistory()" class="tap-btn w-full py-2.5 rounded-xl bg-afc-gold hover:bg-afc-goldDark text-afc-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> この大会・TRMの結果を「大会履歴」に蓄積保存する
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 2. 大会履歴（蓄積・振り返り）タブ ==================== -->
+        <div id="view-history" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-afc-gold/70">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-extrabold text-afc-navy flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-afc-pink"></i> 蓄積された大会・TRM履歴
+                    </h2>
+                    <button type="button" onclick="saveCurrentTournamentToHistory()" class="tap-btn text-[11px] font-extrabold text-white bg-afc-navy px-2.5 py-1.5 rounded-lg border border-afc-gold flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3 h-3 text-afc-gold"></i> 現在の大会を保存
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500">保存した過去の大会結果・得点者・GKをいつでも振り返り、画面に呼び出して再編集やスクショ出力ができます。</p>
+
+                <!-- 通算戦績サマリー -->
+                <div id="history-overall-summary" class="mt-3 bg-afc-navy text-white rounded-xl p-2.5 border border-afc-gold/60 grid grid-cols-4 gap-1 text-center">
+                    <div>
+                        <div class="text-[10px] text-afc-gold font-bold">蓄積大会数</div>
+                        <div id="hist-total-events" class="text-sm font-black tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-afc-gold font-bold">通算戦績</div>
+                        <div id="hist-total-wdl" class="text-xs font-black tabular-nums mt-0.5">0勝0分0敗</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-afc-gold font-bold">通算得点</div>
+                        <div id="hist-total-gf" class="text-sm font-black text-afc-pink tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-afc-gold font-bold">通算失点</div>
+                        <div id="hist-total-ga" class="text-sm font-black tabular-nums">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-list" class="space-y-3"></div>
+        </div>
+
+        <!-- ==================== 3. 選手登録タブ ==================== -->
+        <div id="view-players" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-afc-gold/70">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-extrabold text-afc-navy flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-afc-pink"></i> 選手を新規登録
+                    </h2>
+                    <button type="button" onclick="openBulkPlayerModal()" class="tap-btn text-[11px] font-extrabold text-afc-navy bg-afc-goldLight px-2.5 py-1 rounded-lg border border-afc-gold flex items-center gap-1">
+                        <i data-lucide="list-ordered" class="w-3 h-3 text-afc-pink"></i> 一括登録・サンプル消去
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">登録した選手はGK選択や得点者ボタンに背番号順で並びます。</p>
+                
+                <form onsubmit="addPlayer(event)" class="flex gap-2">
+                    <div class="w-20 shrink-0">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">背番号</label>
+                        <input type="number" id="new-player-num" placeholder="10" min="0" max="99" required
+                            class="w-full bg-afc-bg border border-slate-300 rounded-xl px-2 py-2.5 text-center font-extrabold text-base text-afc-navy focus:outline-none focus:border-afc-pink">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">選手名</label>
+                        <input type="text" id="new-player-name" placeholder="例: トキ" required
+                            class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-base text-afc-navy focus:outline-none focus:border-afc-pink">
+                    </div>
+                    <div class="flex items-end shrink-0">
+                        <button type="submit" class="tap-btn bg-afc-pink hover:bg-afc-pinkDark text-white font-extrabold px-4 py-2.5 rounded-xl shadow h-[46px]">
+                            追加
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-afc-gold/70">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold text-afc-navy">登録済みメンバー（背番号順）</h3>
+                    <span class="text-[11px] text-slate-400">タップで編集・削除</span>
+                </div>
+                <div id="players-list" class="grid grid-cols-2 gap-2"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 4. 個人成績タブ（今回の大会 / 全大会通算 切替対応） ==================== -->
+        <div id="view-stats" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-afc-gold/70">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="text-sm font-extrabold text-afc-navy flex items-center gap-1.5">
+                        <i data-lucide="medal" class="w-4 h-4 text-afc-pink"></i> 得点・GK出場ランキング
+                    </h2>
+                    <!-- 集計スコープ切替 -->
+                    <div class="flex items-center bg-afc-bg p-0.5 rounded-lg border border-slate-200 text-[11px] font-extrabold shrink-0">
+                        <button type="button" id="stats-scope-current" onclick="setStatsScope('current')" class="px-2.5 py-1 rounded-md bg-afc-navy text-afc-gold transition">
+                            今回の大会
+                        </button>
+                        <button type="button" id="stats-scope-all" onclick="setStatsScope('all')" class="px-2.5 py-1 rounded-md text-slate-500 transition">
+                            通算成績
+                        </button>
+                    </div>
+                </div>
+                <p id="stats-scope-desc" class="text-xs text-slate-500 mb-3">現在開いている大会の得点順とGK担当回数（前後半制は0.5試合単位）です。</p>
+                <div id="player-stats-list" class="divide-y divide-slate-100"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==================== 📸 スクショ表示モード（枚数選択：自動 | 1枚 | 2枚 | 3枚 ＋ ページ切替） ==================== -->
+    <div id="screenshot-overlay" class="fixed inset-0 z-50 hidden afc-poster-bg text-white flex flex-col justify-between h-[100dvh] w-full overflow-hidden select-none">
+        
+        <!-- 上部コントロールバー（「枠を隠す」撮影モード時は非表示） -->
+        <div id="ss-control-bar" class="max-w-md w-full mx-auto px-2 pt-1.5 pb-1 flex flex-col gap-1 bg-afc-navyDark/95 border-b border-afc-gold/30 shrink-0 z-10">
+            <!-- 1段目：戻る / 密度調整 / 枠を隠す -->
+            <div class="flex items-center justify-between gap-1">
+                <button type="button" onclick="closeScreenshotMode()" class="tap-btn bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold px-2 py-1 rounded-lg flex items-center gap-1 shrink-0">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 戻る
+                </button>
+
+                <!-- 密度微調整セグメント（ゆとり / 標準 / 詰める / 極小） -->
+                <div class="flex items-center bg-afc-navy border border-afc-gold/40 rounded-lg p-0.5 text-[10px] font-extrabold">
+                    <button type="button" id="ss-density-spacious" onclick="setScreenshotDensity('spacious')" class="px-1.5 py-0.5 rounded-md transition">ゆとり</button>
+                    <button type="button" id="ss-density-normal" onclick="setScreenshotDensity('normal')" class="px-1.5 py-0.5 rounded-md transition">標準</button>
+                    <button type="button" id="ss-density-compact" onclick="setScreenshotDensity('compact')" class="px-1.5 py-0.5 rounded-md transition">詰める</button>
+                    <button type="button" id="ss-density-ultra" onclick="setScreenshotDensity('ultra')" class="px-1.5 py-0.5 rounded-md transition">極小</button>
+                </div>
+
+                <!-- 撮影モード（UI非表示）ボタン -->
+                <button type="button" onclick="enterPureCaptureMode()" class="tap-btn bg-afc-pink hover:bg-afc-pinkDark text-white text-[11px] font-extrabold px-2 py-1 rounded-lg shadow-xs flex items-center gap-1 shrink-0">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> 枠を隠す
+                </button>
+            </div>
+
+            <!-- 2段目：スクショ枚数選択（自動 | 1枚 | 2枚 | 3枚） -->
+            <div class="flex items-center justify-between gap-1.5 bg-afc-navy/90 border border-afc-gold/30 rounded-lg px-2 py-1">
+                <span class="text-[10px] font-extrabold text-afc-gold shrink-0 flex items-center gap-1">
+                    <i data-lucide="layers" class="w-3 h-3"></i> 枚数選択:
+                </span>
+                <div class="flex items-center gap-1 text-[10px] font-extrabold">
+                    <button type="button" id="ss-split-auto" onclick="setScreenshotSplitMode('auto')" class="px-2 py-0.5 rounded-md transition">自動</button>
+                    <button type="button" id="ss-split-1" onclick="setScreenshotSplitMode('1')" class="px-2 py-0.5 rounded-md transition">1枚</button>
+                    <button type="button" id="ss-split-2" onclick="setScreenshotSplitMode('2')" class="px-2 py-0.5 rounded-md transition">2枚</button>
+                    <button type="button" id="ss-split-3" onclick="setScreenshotSplitMode('3')" class="px-2 py-0.5 rounded-md transition">3枚</button>
+                </div>
+            </div>
+
+            <!-- 3段目：複数枚選択時のページ切り替えタブ（1/2枚目・2/2枚目など） -->
+            <div id="ss-page-nav-bar" class="hidden flex items-center justify-center gap-1.5 bg-afc-navyDark border border-afc-pink/40 rounded-lg px-2 py-1"></div>
+        </div>
+
+        <!-- 撮影モード解除用の透明タップエリア -->
+        <div id="ss-tap-restore-layer" onclick="exitPureCaptureMode()" class="hidden fixed inset-0 z-20 cursor-pointer">
+            <div id="ss-capture-hint" class="fixed bottom-3 left-1/2 -translate-x-1/2 bg-black/80 text-afc-gold border border-afc-gold/60 text-[10px] font-bold px-3.5 py-1.5 rounded-full pointer-events-none transition-opacity duration-500">
+                📸 今すぐスクショ撮影！（画面タップで戻るボタン再表示）
+            </div>
+        </div>
+
+        <!-- ポスター本体（iPhone縦1画面内にフィット） -->
+        <div id="ss-poster-canvas" class="max-w-md w-full mx-auto flex-1 min-h-0 flex flex-col justify-between px-2.5 py-1.5 overflow-hidden">
+            
+            <!-- ポスター上部：エンブレム ＋ 大会ヘッダー ＋ 戦績・最終順位・ページバッジ -->
+            <div id="ss-header-card" class="bg-afc-navy/90 border border-afc-gold/70 rounded-xl px-2.5 py-1.5 shadow-md shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <!-- エンブレム SVG -->
+                        <div class="w-9 h-10 shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 120 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12,18 Q60,4 108,18 L104,72 Q98,112 60,134 Q22,112 16,72 Z" fill="#1A234E" stroke="#CBB98A" stroke-width="5.5" stroke-linejoin="round"/>
+                                <g fill="none" stroke="#D81B7A" stroke-width="4.5" stroke-linecap="round">
+                                    <path d="M60,52 C53,23 67,23 60,52" />
+                                    <path d="M56,53 C42,26 51,22 56,53" />
+                                    <path d="M64,53 C78,26 69,22 64,53" />
+                                    <path d="M51,55 C29,35 36,28 51,55" />
+                                    <path d="M69,55 C91,35 84,28 69,55" />
+                                    <path d="M47,58 C20,48 23,40 47,58" />
+                                    <path d="M73,58 C100,48 97,40 73,58" />
+                                </g>
+                                <path d="M42,60 Q60,53 78,60 L75,66 Q60,60 45,66 Z" fill="#CBB98A"/>
+                                <path d="M25,55 Q23,93 48,113 Q30,90 25,55 Z" fill="#CBB98A"/>
+                                <path d="M95,55 Q97,93 72,113 Q90,90 95,55 Z" fill="#CBB98A"/>
+                                <path d="M35,70 L42,67 L78,67 L85,70 L82,92 Q78,105 60,113 Q42,105 38,92 Z" fill="#1A234E" stroke="#CBB98A" stroke-width="2.5"/>
+                                <text x="60" y="77" text-anchor="middle" fill="#CBB98A" font-family="Inter, sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.5">1980</text>
+                                <path d="M42,98 L50,80 L61,107 L57,107 L50,87 L45,98 Z" fill="#FFFFFF"/>
+                                <rect x="45" y="92" width="8" height="2.3" fill="#FFFFFF"/>
+                                <text x="68" y="98" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="15.5">FC</text>
+                                <circle cx="60" cy="119" r="8.5" fill="#CBB98A" stroke="#1A234E" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 text-[10px] leading-none mb-0.5 flex-wrap">
+                                <span id="ss-date" class="text-afc-gold font-bold tabular-nums">2026/12/10</span>
+                                <span id="ss-venue" class="hidden text-afc-gold/90 font-bold"></span>
+                                <span id="ss-format" class="bg-afc-pink text-white font-extrabold px-1.5 py-0.5 rounded text-[9px]">8人制・15分1本</span>
+                                <span id="ss-page-badge" class="hidden bg-afc-gold text-afc-navy font-black px-1.5 py-0.5 rounded text-[9px] tabular-nums">1 / 2</span>
+                            </div>
+                            <div class="ss-fit-box w-full min-w-0 overflow-hidden">
+                                <h2 id="ss-title" class="ss-fit-item inline-block whitespace-nowrap text-xs sm:text-sm font-black text-white leading-tight">
+                                    ◯◯大会
+                                </h2>
+                            </div>
+                            <div id="ss-team-subtitle" class="text-[10px] font-bold text-afc-gold/90 leading-tight">
+                                あざみ野FC 試合結果レポート
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右：戦績＆最終順位バッジ -->
+                    <div class="text-right shrink-0 flex flex-col items-end gap-0.5">
+                        <div id="ss-final-rank-badge" class="hidden bg-afc-gold text-afc-navy font-black text-[11px] px-2 py-0.5 rounded-md shadow-2xs leading-tight">
+                            🏆 優勝
+                        </div>
+                        <div id="ss-record-pill" class="bg-afc-navyDark border border-afc-gold/40 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md tabular-nums">
+                            0勝0分0敗 (得0/失0)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ポスター中央：全試合リザルトカード一覧 -->
+            <div id="ss-matches-list" class="flex-1 min-h-0 flex flex-col justify-evenly gap-2 my-1.5 overflow-hidden"></div>
+
+            <!-- ポスター下部：本日の得点・GKサマリーバー -->
+            <div id="ss-footer-bar" class="bg-afc-navyDark/90 border border-afc-gold/50 rounded-xl px-2.5 py-1.5 shrink-0 flex flex-col gap-0.5 text-[10px]">
+                <div id="ss-scorers-summary" class="ss-fit-box w-full text-white font-bold leading-tight overflow-hidden">
+                    <span class="ss-fit-item inline-block whitespace-nowrap"><span class="text-afc-pink font-extrabold mr-1">⚽得点:</span><span class="text-slate-300">記録なし</span></span>
+                </div>
+                <div id="ss-gk-summary" class="ss-fit-box w-full text-afc-gold font-bold leading-tight overflow-hidden">
+                    <span class="ss-fit-item inline-block whitespace-nowrap"><span class="font-extrabold mr-1">🧤GK:</span><span>-</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル①：大会・試合形式・バックアップ設定 ==================== -->
+    <div id="event-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto border-t-4 border-afc-gold">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-afc-navy flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-afc-pink"></i> 大会・会場・データ設定
+                </h3>
+                <button type="button" onclick="closeModal('event-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">大会名・イベント名</label>
+                    <input type="text" id="edit-event-title" placeholder="例：◯◯大会"
+                        class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">自チーム名</label>
+                        <input type="text" id="edit-event-team" placeholder="あざみ野FC"
+                            class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">開催日</label>
+                        <input type="text" id="edit-event-date" placeholder="2026/12/10"
+                            class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">会場名（任意）</label>
+                    <input type="text" id="edit-event-venue" placeholder="例：◯◯グラウンド"
+                        class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">人数制</label>
+                        <select id="edit-event-players" class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                            <option value="8人制">8人制</option>
+                            <option value="11人制">11人制</option>
+                            <option value="6人制">6人制</option>
+                            <option value="5人制">5人制</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">試合時間（1本/ハーフ）</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="edit-event-minutes" min="5" max="45" value="15"
+                                class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 text-center font-extrabold text-sm text-afc-navy focus:outline-none focus:border-afc-pink">
+                            <span class="text-xs font-bold text-slate-600 shrink-0">分</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- デフォルト試合形式 -->
+                <div class="bg-afc-goldLight/60 p-3.5 rounded-2xl border border-afc-gold space-y-2.5">
+                    <label class="block text-xs font-extrabold text-afc-navy">基本の試合形式</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="fmt-btn-single" onclick="selectDefaultFormatType('single')"
+                            class="py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 transition text-center">
+                            1本制（例：15分1本）
+                        </button>
+                        <button type="button" id="fmt-btn-halves" onclick="selectDefaultFormatType('halves')"
+                            class="py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 transition text-center">
+                            前後半制（例：15分ハーフ）
+                        </button>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-xs font-bold text-afc-navy pt-1 cursor-pointer">
+                        <input type="checkbox" id="apply-format-all" class="w-4 h-4 rounded accent-afc-pink">
+                        <span>現在の全試合にもこの形式・時間を一括適用</span>
+                    </label>
+                </div>
+
+                <button type="button" onclick="saveEventSettings()" class="tap-btn w-full py-3.5 rounded-xl font-extrabold text-white bg-afc-navy hover:bg-afc-navyLight shadow-md border border-afc-gold/50">
+                    設定を保存する
+                </button>
+
+                <!-- データバックアップ・復元 -->
+                <div class="pt-3 border-t border-slate-200">
+                    <div class="text-xs font-extrabold text-afc-navy mb-2 flex items-center gap-1.5">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-afc-goldDark"></i> 全データバックアップ / 引き継ぎ（選手・履歴含む）
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportBackupJson()" class="tap-btn py-2 px-3 rounded-xl bg-afc-bg border border-slate-300 text-xs font-bold text-afc-navy flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-up" class="w-3.5 h-3.5 text-afc-pink"></i> バックアップコピー
+                        </button>
+                        <button type="button" onclick="toggleRestoreBox()" class="tap-btn py-2 px-3 rounded-xl bg-afc-bg border border-slate-300 text-xs font-bold text-afc-navy flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-down" class="w-3.5 h-3.5 text-afc-navy"></i> データ復元
+                        </button>
+                    </div>
+                    <div id="restore-box" class="hidden mt-2.5 space-y-2 bg-afc-bg p-2.5 rounded-xl border border-slate-200">
+                        <textarea id="restore-json-input" rows="3" placeholder="バックアップしたJSONデータをここに貼り付け"
+                            class="w-full bg-white border border-slate-300 rounded-lg p-2 text-[11px] font-mono text-afc-navy focus:outline-none"></textarea>
+                        <button type="button" onclick="importBackupJson()" class="w-full py-2 rounded-lg bg-afc-pink text-white font-extrabold text-xs">
+                            貼り付けたデータで復元する
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル②：得点追加モーダル ==================== -->
+    <div id="goal-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto border-t-4 border-afc-pink">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-afc-navy flex items-center gap-2">
+                    <i data-lucide="circle-dot" class="w-4 h-4 text-afc-pink"></i> ゴール記録を追加
+                </h3>
+                <button type="button" onclick="closeModal('goal-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="mt-3.5 space-y-4">
+                <!-- 区分選択（1本制は1本目・延長など / 前後半制は前半・後半） -->
+                <div id="goal-period-section">
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">時間帯区分</label>
+                    <div id="goal-period-buttons" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- 得点者ワンタップ選択 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">得点した選手をタップ</label>
+                    <div id="modal-player-buttons" class="grid grid-cols-3 gap-2"></div>
+                </div>
+
+                <!-- 得点時間（分） -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-600">得点時間（分）</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="modal-goal-minute" min="1" max="60" placeholder="例: 8"
+                                class="w-16 bg-afc-bg border border-slate-300 rounded-lg px-2 py-1 text-center font-extrabold text-sm text-afc-navy focus:outline-none focus:border-afc-pink">
+                            <span class="text-xs font-bold text-slate-500">分</span>
+                        </div>
+                    </div>
+                    <div id="minute-buttons" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <!-- スコア自動+1連動オプション -->
+                <label class="flex items-center gap-2 bg-afc-bg p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-afc-navy cursor-pointer">
+                    <input type="checkbox" id="goal-auto-increment" checked class="w-4 h-4 rounded accent-afc-pink">
+                    <span>自チームのスコアを自動で +1 する</span>
+                </label>
+
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeModal('goal-modal')" class="flex-1 py-3 rounded-xl font-bold text-slate-600 bg-slate-100">
+                        キャンセル
+                    </button>
+                    <button type="button" onclick="confirmAddGoal()" class="tap-btn w-2/3 py-3 rounded-xl font-extrabold text-white bg-afc-pink hover:bg-afc-pinkDark shadow-md flex items-center justify-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i> 記録する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル③：テンプレート切替 ==================== -->
+    <div id="preset-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-2.5 border-t-4 border-afc-gold">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-afc-navy">新規大会 / TRM切替</h3>
+                <button type="button" onclick="closeModal('preset-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">登録済みの選手リストや過去の「大会履歴」は維持したまま、ボタンひとつで新しい大会・TRMのベースに切り替えます。</p>
+            
+            <button type="button" data-preset="tournament_single" onclick="switchPresetOneTap('tournament_single')" class="preset-option-btn tap-btn w-full p-3 rounded-2xl border-2 border-afc-gold bg-afc-goldLight/60 hover:bg-afc-goldLight text-left">
+                <div class="font-extrabold text-xs sm:text-sm text-afc-navy">① ◯◯大会（15分1本・5試合）</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">予選3試合（◯◯・△△・◻︎◻︎）＋順位決定戦2試合</div>
+            </button>
+
+            <button type="button" data-preset="trm_halves" onclick="switchPresetOneTap('trm_halves')" class="preset-option-btn tap-btn w-full p-3 rounded-2xl border-2 border-afc-pink/40 bg-afc-pinkLight/50 hover:bg-afc-pinkLight text-left">
+                <div class="font-extrabold text-xs sm:text-sm text-afc-navy">② トレーニングマッチ（前後半制・4試合）</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">8人制・15分ハーフ（横並びで前半・後半スコアを同時入力）</div>
+            </button>
+
+            <button type="button" data-preset="trm_single" onclick="switchPresetOneTap('trm_single')" class="preset-option-btn tap-btn w-full p-3 rounded-2xl border border-slate-200 bg-afc-bg hover:bg-slate-200/70 text-left">
+                <div class="font-extrabold text-xs sm:text-sm text-afc-navy">③ トレーニングマッチ（1本制・5試合）</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">8人制・15分1本（回し練習試合向け・後から追加可能）</div>
+            </button>
+
+            <button type="button" data-preset="blank" onclick="switchPresetOneTap('blank')" class="preset-option-btn tap-btn w-full p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left">
+                <div class="font-extrabold text-xs sm:text-sm text-afc-navy">④ 白紙から作成（1試合のみ）</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">大会名や試合数を一から自由に作りたいとき</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル④：選手編集モーダル ==================== -->
+    <div id="edit-player-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3.5 border-t-4 border-afc-gold">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-afc-navy">選手情報の編集</h3>
+                <button type="button" onclick="closeModal('edit-player-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <div class="w-20">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">背番号</label>
+                    <input type="number" id="edit-p-num" min="0" max="99" class="w-full bg-afc-bg border border-slate-300 rounded-xl px-2 py-2 text-center font-extrabold text-base text-afc-navy">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">選手名</label>
+                    <input type="text" id="edit-p-name" class="w-full bg-afc-bg border border-slate-300 rounded-xl px-3 py-2 font-bold text-base text-afc-navy">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="deleteEditingPlayer()" class="px-3.5 py-2.5 rounded-xl font-bold text-xs text-rose-600 bg-rose-50 border border-rose-200">
+                    削除
+                </button>
+                <button type="button" onclick="saveEditingPlayer()" class="flex-1 py-2.5 rounded-xl font-extrabold text-xs text-white bg-afc-navy">
+                    保存する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル⑤：選手一括登録＆サンプル消去 ==================== -->
+    <div id="bulk-player-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3.5 border-t-4 border-afc-gold">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-afc-navy">選手の一括登録・入れ替え</h3>
+                <button type="button" onclick="closeModal('bulk-player-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                LINEやメモから「背番号 名前」を1行ずつ貼り付けて一括登録できます。<br>
+                例：<code class="bg-afc-bg px-1 rounded">2 ユウセイ</code> / <code class="bg-afc-bg px-1 rounded">10 トキ</code>
+            </p>
+            <textarea id="bulk-player-textarea" rows="6" placeholder="2 ユウセイ&#10;3 シュウ&#10;10 トキ"
+                class="w-full bg-afc-bg border border-slate-300 rounded-xl p-3 text-xs font-bold text-afc-navy focus:outline-none focus:border-afc-pink"></textarea>
+            <div class="flex gap-2">
+                <button type="button" onclick="clearAllPlayers()" class="px-3 py-3 rounded-xl font-bold text-xs text-rose-600 bg-rose-50 border border-rose-200">
+                    全員消去
+                </button>
+                <button type="button" onclick="importBulkPlayers()" class="tap-btn flex-1 py-3 rounded-xl font-extrabold text-xs text-white bg-afc-navy">
+                    リストを追加登録する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル⑥：iPhoneメモ用出力 ==================== -->
+    <div id="copy-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] flex flex-col border-t-4 border-afc-gold">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-afc-navy flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-afc-pink"></i> iPhoneメモ用テキスト
+                </h3>
+                <button type="button" onclick="closeModal('copy-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-500 mt-2 mb-2">下のボタンを押してコピーし、iPhoneの「メモ」アプリに貼り付けてください。</p>
+            
+            <textarea id="export-textarea" readonly rows="13"
+                class="w-full bg-afc-bg border border-slate-200 rounded-xl p-3 text-xs font-mono text-afc-navy focus:outline-none leading-relaxed"></textarea>
+            
+            <div class="mt-3.5">
+                <button type="button" onclick="copyExportText()" class="tap-btn w-full py-3.5 rounded-xl font-extrabold text-afc-navy bg-afc-gold hover:bg-afc-goldDark shadow-md flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="copy" class="w-4 h-4"></i> ワンタップでコピーする
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル⑦：試合削除確認 ==================== -->
+    <div id="delete-match-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center border-t-4 border-afc-pink">
+            <h3 class="text-base font-extrabold text-afc-navy mb-1">この試合を削除しますか？</h3>
+            <p class="text-xs text-slate-500 mb-4">入力したスコアや得点記録も削除されます。</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('delete-match-modal')" class="flex-1 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100">やめる</button>
+                <button type="button" onclick="confirmDeleteMatch()" class="flex-1 py-2.5 rounded-xl font-extrabold text-white bg-afc-pink">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル⑧：履歴削除確認 ==================== -->
+    <div id="delete-history-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center border-t-4 border-afc-pink">
+            <h3 class="text-base font-extrabold text-afc-navy mb-1">この履歴を削除しますか？</h3>
+            <p class="text-xs text-slate-500 mb-4">蓄積した履歴データから完全に削除されます。</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('delete-history-modal')" class="flex-1 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100">やめる</button>
+                <button type="button" onclick="confirmDeleteHistory()" class="flex-1 py-2.5 rounded-xl font-extrabold text-white bg-afc-pink">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル⑨：過去の大会データ読み込み確認 ==================== -->
+    <div id="load-history-modal" class="fixed inset-0 bg-afc-navyDark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center border-t-4 border-afc-gold">
+            <h3 class="text-base font-extrabold text-afc-navy mb-1">この大会を画面に呼び出しますか？</h3>
+            <p class="text-xs text-slate-500 mb-4">現在の試合記録画面に切り替わり、再編集やスクショ再出力ができます。</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('load-history-modal')" class="flex-1 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100">やめる</button>
+                <button type="button" onclick="confirmLoadHistory()" class="flex-1 py-2.5 rounded-xl font-extrabold text-white bg-afc-navy">呼び出す</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-afc-navy border border-afc-gold text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-afc-gold"></i>
+        <span id="toast-msg">保存しました</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. データ構造・初期サンプルデータ
+        // ==========================================
+        const STORAGE_KEY = 'azamino_fc_score_app_prototype_v2';
+
+        // 指定の25名のみを初期メンバーとして設定
+        const defaultPlayers = [
+            { id: 'p2', number: '2', name: 'ユウセイ' },
+            { id: 'p3', number: '3', name: 'シュウ' },
+            { id: 'p4', number: '4', name: 'ソウイチロウ' },
+            { id: 'p5', number: '5', name: 'ユウキ' },
+            { id: 'p6', number: '6', name: 'シン' },
+            { id: 'p7', number: '7', name: 'ケイ' },
+            { id: 'p8', number: '8', name: 'ユウ' },
+            { id: 'p9', number: '9', name: 'シュウト' },
+            { id: 'p10', number: '10', name: 'トキ' },
+            { id: 'p11', number: '11', name: 'リキ' },
+            { id: 'p12', number: '12', name: 'カナト' },
+            { id: 'p13', number: '13', name: 'イクマ' },
+            { id: 'p14', number: '14', name: 'リキ' },
+            { id: 'p15', number: '15', name: 'タクヒロ' },
+            { id: 'p16', number: '16', name: 'ユイト' },
+            { id: 'p17', number: '17', name: 'エイタ' },
+            { id: 'p18', number: '18', name: 'コウキ' },
+            { id: 'p19', number: '19', name: 'ケイゴ' },
+            { id: 'p20', number: '20', name: 'ハヤト' },
+            { id: 'p21', number: '21', name: 'ユウサク' },
+            { id: 'p22', number: '22', name: 'ケイタ' },
+            { id: 'p23', number: '23', name: 'コウセイ' },
+            { id: 'p24', number: '24', name: 'アヤト' },
+            { id: 'p25', number: '25', name: 'コウキ' },
+            { id: 'p26', number: '26', name: 'エイト' }
+        ];
+
+        function createMatchObj(overrides = {}) {
+            return {
+                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                badge: overrides.badge || '試合',
+                time: overrides.time || '',
+                court: overrides.court || '',
+                opponent: overrides.opponent !== undefined ? overrides.opponent : '◯◯',
+                formatType: overrides.formatType || 'single',
+                minutes: overrides.minutes || 15,
+                ourScore: 0,
+                oppScore: 0,
+                ourFirstHalf: 0,
+                oppFirstHalf: 0,
+                ourSecondHalf: 0,
+                oppSecondHalf: 0,
+                pkEnabled: false,
+                ourPk: 0,
+                oppPk: 0,
+                gk1st: '',
+                gk2nd: '',
+                goals: [],
+                memo: ''
+            };
+        }
+
+        function createPresetState(presetType) {
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+            const currentTeamName = (appState.event && appState.event.teamName) ? appState.event.teamName : 'あざみ野FC';
+
+            if (presetType === 'trm_halves') {
+                return {
+                    event: {
+                        id: 'ev_' + Date.now(),
+                        title: '◯◯TRM（前後半）',
+                        teamName: currentTeamName,
+                        date: dateStr,
+                        venue: '',
+                        playerCount: '8人制',
+                        formatType: 'halves',
+                        minutes: 15,
+                        finalResult: ''
+                    },
+                    matches: [
+                        createMatchObj({ badge: '第1試合', time: '09:00', court: 'Aコート', opponent: '◯◯', formatType: 'halves', minutes: 15 }),
+                        createMatchObj({ badge: '第2試合', time: '09:40', court: 'Aコート', opponent: '△△', formatType: 'halves', minutes: 15 }),
+                        createMatchObj({ badge: '第3試合', time: '10:20', court: 'Aコート', opponent: '◻︎◻︎', formatType: 'halves', minutes: 15 }),
+                        createMatchObj({ badge: '第4試合', time: '11:00', court: 'Aコート', opponent: '◯◯', formatType: 'halves', minutes: 15 })
+                    ]
+                };
+            } else if (presetType === 'trm_single') {
+                return {
+                    event: {
+                        id: 'ev_' + Date.now(),
+                        title: '◯◯TRM（1本制）',
+                        teamName: currentTeamName,
+                        date: dateStr,
+                        venue: '',
+                        playerCount: '8人制',
+                        formatType: 'single',
+                        minutes: 15,
+                        finalResult: ''
+                    },
+                    matches: [
+                        createMatchObj({ badge: '1本目', time: '09:00', court: '', opponent: '◯◯', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '2本目', time: '09:20', court: '', opponent: '△△', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '3本目', time: '09:40', court: '', opponent: '◻︎◻︎', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '4本目', time: '10:00', court: '', opponent: '◯◯', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '5本目', time: '10:20', court: '', opponent: '△△', formatType: 'single', minutes: 15 })
+                    ]
+                };
+            } else if (presetType === 'blank') {
+                return {
+                    event: {
+                        id: 'ev_' + Date.now(),
+                        title: '◯◯大会',
+                        teamName: currentTeamName,
+                        date: dateStr,
+                        venue: '',
+                        playerCount: '8人制',
+                        formatType: 'single',
+                        minutes: 15,
+                        finalResult: ''
+                    },
+                    matches: [
+                        createMatchObj({ badge: '第1試合', time: '', court: '', opponent: '◯◯', formatType: 'single', minutes: 15 })
+                    ]
+                };
+            } else {
+                // ① ◯◯大会（15分1本・5試合）
+                return {
+                    event: {
+                        id: 'ev_' + Date.now(),
+                        title: '◯◯大会',
+                        teamName: currentTeamName,
+                        date: dateStr,
+                        venue: '',
+                        playerCount: '8人制',
+                        formatType: 'single',
+                        minutes: 15,
+                        finalResult: ''
+                    },
+                    matches: [
+                        createMatchObj({ badge: '予選①', time: '12:30', court: 'Bコート', opponent: '◯◯', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '予選③', time: '13:10', court: 'Aコート', opponent: '△△', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '予選⑤', time: '13:50', court: 'Bコート', opponent: '◻︎◻︎', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '順位決定戦1回戦', time: '15:05', court: 'Aコート', opponent: '◯◯', formatType: 'single', minutes: 15 }),
+                        createMatchObj({ badge: '最終順位決定戦', time: '15:45', court: 'Aコート', opponent: '◯◯', formatType: 'single', minutes: 15 })
+                    ]
+                };
+            }
+        }
+
+        let appState = {
+            event: {},
+            players: [],
+            matches: [],
+            history: []
+        };
+
+        let currentGoalMatchId = null;
+        let selectedGoalPlayerId = null;
+        let selectedGoalPeriod = '1本目';
+        let tempDefaultFormatType = 'single';
+        let matchIdToDelete = null;
+        let editingPlayerId = null;
+        let historyIdToDelete = null;
+        let historyIdToLoad = null;
+        let statsScope = 'current'; // 'current' | 'all'
+        let screenshotDensityMode = 'spacious'; // 'spacious' | 'normal' | 'compact' | 'ultra'
+        let screenshotSplitMode = 'auto'; // 'auto' | '1' | '2' | '3'
+        let screenshotCurrentPage = 1; // 1 | 2 | 3
+        let captureHintTimer = null;
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // ==========================================
+        // 2. ローカルストレージ保存・読み込み
+        // ==========================================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = JSON.parse(saved);
+                    if (!appState.event.teamName) appState.event.teamName = 'あざみ野FC';
+                    if (!appState.event.id) appState.event.id = 'ev_' + Date.now();
+                    if (!Array.isArray(appState.history)) appState.history = [];
+                } else {
+                    const initial = createPresetState('tournament_single');
+                    appState = {
+                        event: initial.event,
+                        players: JSON.parse(JSON.stringify(defaultPlayers)),
+                        matches: initial.matches,
+                        history: []
+                    };
+                    saveState();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function getMatchTotals(m) {
+            if (m.formatType === 'halves') {
+                return {
+                    our: (m.ourFirstHalf || 0) + (m.ourSecondHalf || 0),
+                    opp: (m.oppFirstHalf || 0) + (m.oppSecondHalf || 0)
+                };
+            }
+            return {
+                our: m.ourScore || 0,
+                opp: m.oppScore || 0
+            };
+        }
+
+        function calcMatchesRecord(matchesArr) {
+            let wins = 0, draws = 0, losses = 0, gf = 0, ga = 0;
+            (matchesArr || []).forEach(m => {
+                const totals = getMatchTotals(m);
+                const isPlayed = totals.our > 0 || totals.opp > 0 || m.gk1st !== '' || m.gk2nd !== '' || (m.memo && m.memo.trim() !== '') || m.pkEnabled;
+                gf += totals.our;
+                ga += totals.opp;
+                if (isPlayed) {
+                    if (totals.our > totals.opp || (totals.our === totals.opp && m.pkEnabled && m.ourPk > m.oppPk)) {
+                        wins++;
+                    } else if (totals.our < totals.opp || (totals.our === totals.opp && m.pkEnabled && m.ourPk < m.oppPk)) {
+                        losses++;
+                    } else {
+                        draws++;
+                    }
+                }
+            });
+            return { wins, draws, losses, gf, ga, gd: gf - ga };
+        }
+
+        // ==========================================
+        // 3. UI描画関数（フルワイド大会名自動縮小＆横並びスコア）
+        // ==========================================
+        function fitHeaderTitle() {
+            const box = document.getElementById('header-title-inner');
+            const titleEl = document.getElementById('header-title');
+            if (!box || !titleEl) return;
+
+            titleEl.style.fontSize = '';
+            titleEl.style.letterSpacing = '';
+
+            const maxAllowedWidth = Math.floor(box.getBoundingClientRect().width);
+            if (maxAllowedWidth <= 0) return;
+
+            let currentSize = parseFloat(window.getComputedStyle(titleEl).fontSize) || 15;
+            const minSize = 8.0;
+
+            while ((titleEl.scrollWidth > maxAllowedWidth || titleEl.getBoundingClientRect().width > maxAllowedWidth) && currentSize > minSize) {
+                currentSize = Math.max(minSize, Number((currentSize - 0.25).toFixed(2)));
+                titleEl.style.fontSize = currentSize + 'px';
+            }
+
+            if (titleEl.scrollWidth > maxAllowedWidth || titleEl.getBoundingClientRect().width > maxAllowedWidth) {
+                titleEl.style.letterSpacing = '-0.03em';
+            }
+        }
+
+        function renderAll() {
+            renderHeader();
+            renderPlayers();
+            renderMatches();
+            renderHistory();
+            renderPlayerStats();
+            updateStats();
+            document.getElementById('final-result-input').value = appState.event.finalResult || '';
+            refreshIcons();
+        }
+
+        function renderHeader() {
+            const ev = appState.event;
+            document.getElementById('header-team-label').textContent = ev.teamName || 'あざみ野FC';
+            document.getElementById('header-title').textContent = ev.title || '◯◯大会';
+            document.getElementById('header-date').textContent = ev.date || '';
+            const fmtLabel = ev.formatType === 'halves' ? `${ev.minutes}分ハーフ` : `${ev.minutes}分1本`;
+            document.getElementById('header-format-badge').textContent = `${ev.playerCount || '8人制'}・${fmtLabel}`;
+            document.getElementById('history-count').textContent = (appState.history || []).length;
+
+            requestAnimationFrame(() => {
+                fitHeaderTitle();
+                setTimeout(fitHeaderTitle, 60);
+            });
+        }
+
+        function switchTab(tab) {
+            const views = ['matches', 'history', 'players', 'stats'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (v === tab) {
+                    tabEl.className = 'flex-1 py-2 text-[11px] font-extrabold border-b-3 border-afc-pink text-white transition flex items-center justify-center gap-1';
+                } else {
+                    tabEl.className = 'flex-1 py-2 text-[11px] font-extrabold border-b-3 border-transparent text-afc-gold/75 hover:text-white transition flex items-center justify-center gap-1';
+                }
+            });
+
+            if (tab === 'matches') renderMatches();
+            if (tab === 'history') renderHistory();
+            if (tab === 'players') renderPlayers();
+            if (tab === 'stats') renderPlayerStats();
+            refreshIcons();
+        }
+
+        function renderPlayers() {
+            const listEl = document.getElementById('players-list');
+            appState.players.sort((a, b) => Number(a.number) - Number(b.number));
+            document.getElementById('player-count').textContent = appState.players.length;
+
+            if (appState.players.length === 0) {
+                listEl.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">選手が登録されていません</div>`;
+                return;
+            }
+
+            listEl.innerHTML = appState.players.map(p => `
+                <button type="button" onclick="openEditPlayerModal('${p.id}')"
+                    class="tap-btn flex items-center justify-between bg-afc-bg hover:bg-afc-goldLight/60 border border-slate-200 rounded-xl px-3 py-2.5 text-left">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                        <span class="w-7 h-7 rounded-full bg-afc-navy text-afc-gold border border-afc-gold text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">
+                            ${escapeHtml(p.number)}
+                        </span>
+                        <span class="font-bold text-sm text-afc-navy truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1"></i>
+                </button>
+            `).join('');
+            refreshIcons();
+        }
+
+        function setStatsScope(scope) {
+            statsScope = scope;
+            const btnCur = document.getElementById('stats-scope-current');
+            const btnAll = document.getElementById('stats-scope-all');
+            const desc = document.getElementById('stats-scope-desc');
+
+            if (scope === 'current') {
+                btnCur.className = 'px-2.5 py-1 rounded-md bg-afc-navy text-afc-gold transition';
+                btnAll.className = 'px-2.5 py-1 rounded-md text-slate-500 transition';
+                desc.textContent = '現在開いている大会の得点順とGK担当回数（前後半制は0.5試合単位）です。';
+            } else {
+                btnAll.className = 'px-2.5 py-1 rounded-md bg-afc-pink text-white transition';
+                btnCur.className = 'px-2.5 py-1 rounded-md text-slate-500 transition';
+                desc.textContent = '「大会履歴」に蓄積された全大会＋現在進行中の大会を合算した通算ランキングです。';
+            }
+            renderPlayerStats();
+        }
+
+        function renderPlayerStats() {
+            const container = document.getElementById('player-stats-list');
+
+            if (appState.players.length === 0) {
+                container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">選手を登録すると成績が表示されます</div>`;
+                return;
+            }
+
+            const goalMap = {};
+            const gkMap = {};
+            appState.players.forEach(p => {
+                goalMap[p.id] = 0;
+                gkMap[p.id] = 0;
+            });
+
+            let targetMatches = [...appState.matches];
+            if (statsScope === 'all') {
+                (appState.history || []).forEach(h => {
+                    if (h.event && h.event.id === appState.event.id) return;
+                    if (Array.isArray(h.matches)) {
+                        targetMatches = targetMatches.concat(h.matches);
+                    }
+                });
+            }
+
+            targetMatches.forEach(m => {
+                (m.goals || []).forEach(g => {
+                    if (g.playerId && goalMap[g.playerId] !== undefined) {
+                        goalMap[g.playerId]++;
+                    }
+                });
+                if (m.formatType === 'halves') {
+                    if (m.gk1st && gkMap[m.gk1st] !== undefined) gkMap[m.gk1st] += 0.5;
+                    if (m.gk2nd && gkMap[m.gk2nd] !== undefined) gkMap[m.gk2nd] += 0.5;
+                } else {
+                    if (m.gk1st && gkMap[m.gk1st] !== undefined) gkMap[m.gk1st] += 1;
+                }
+            });
+
+            const rankedPlayers = [...appState.players].sort((a, b) => {
+                const diffG = (goalMap[b.id] || 0) - (goalMap[a.id] || 0);
+                if (diffG !== 0) return diffG;
+                const diffGk = (gkMap[b.id] || 0) - (gkMap[a.id] || 0);
+                if (diffGk !== 0) return diffGk;
+                return Number(a.number) - Number(b.number);
+            });
+
+            container.innerHTML = rankedPlayers.map((p, idx) => {
+                const goals = goalMap[p.id] || 0;
+                const gks = gkMap[p.id] || 0;
+                const gkDisplay = Number.isInteger(gks) ? `${gks}試合` : `${gks.toFixed(1)}試合`;
+                return `
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-5 text-center text-[11px] font-black ${idx < 3 && (goals > 0 || gks > 0) ? 'text-afc-pink' : 'text-slate-400'} tabular-nums">
+                                ${idx + 1}
+                            </span>
+                            <span class="w-7 h-7 rounded-full bg-afc-navy text-afc-gold border border-afc-gold text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">
+                                ${escapeHtml(p.number)}
+                            </span>
+                            <span class="font-extrabold text-sm text-afc-navy truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${goals > 0 ? 'bg-afc-pinkLight text-afc-pink border border-afc-pink/30' : 'bg-afc-bg text-slate-400'}">
+                                ⚽ ${goals}点
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${gks > 0 ? 'bg-afc-goldLight text-afc-navy border border-afc-gold' : 'bg-afc-bg text-slate-400'}">
+                                🧤 GK ${gkDisplay}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matches-container');
+            document.getElementById('match-count').textContent = appState.matches.length;
+            const teamName = appState.event.teamName || 'あざみ野FC';
+
+            const buildGkOptions = (selectedId) => {
+                let html = `<option value="">-- 未選択 --</option>`;
+                appState.players.forEach(p => {
+                    html += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>#${escapeHtml(p.number)} ${escapeHtml(p.name)}</option>`;
+                });
+                return html;
+            };
+
+            if (appState.matches.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-afc-gold/70 text-slate-400 text-xs">
+                        試合がありません。「＋ 試合を追加する」ボタンから追加してください。
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = appState.matches.map((m, idx) => {
+                const isHalves = m.formatType === 'halves';
+                const totals = getMatchTotals(m);
+
+                // 上段：あざみ野FC（左） VS 対戦相手（右）横並び
+                const teamHeaderRowHtml = `
+                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 mb-2.5">
+                        <div class="bg-afc-navy text-white rounded-xl px-2.5 py-2 text-center border border-afc-gold/60 shadow-2xs truncate flex items-center justify-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-afc-pink shrink-0"></span>
+                            <span class="font-extrabold text-xs sm:text-sm tracking-tight truncate">${escapeHtml(teamName)}</span>
+                        </div>
+                        <span class="text-[11px] font-black text-afc-goldDark px-0.5">VS</span>
+                        <div>
+                            <input type="text" value="${escapeHtml(m.opponent)}" placeholder="対戦相手を入力（例：◯◯）"
+                                onchange="updateMatchField('${m.id}', 'opponent', this.value)"
+                                class="w-full bg-afc-bg border border-slate-300 rounded-xl px-2 py-2 text-center text-xs sm:text-sm font-extrabold text-afc-navy placeholder-slate-400 focus:outline-none focus:border-afc-pink">
+                        </div>
+                    </div>
+                `;
+
+                let scoreBoardHtml = '';
+
+                if (!isHalves) {
+                    // 1本制スコア入力（横並び1段）
+                    scoreBoardHtml = `
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 bg-afc-bg/85 rounded-2xl p-2.5 border border-slate-200/80">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="changeSingleScore('${m.id}', 'ourScore', -1)"
+                                    class="tap-btn w-9 h-10 rounded-xl bg-white border border-slate-300 font-black text-lg text-slate-600 shadow-2xs flex items-center justify-center shrink-0">
+                                    −
+                                </button>
+                                <span class="w-8 text-center text-3xl font-black text-afc-navy tabular-nums">
+                                    ${m.ourScore || 0}
+                                </span>
+                                <button type="button" onclick="changeSingleScore('${m.id}', 'ourScore', 1)"
+                                    class="tap-btn w-9 h-10 rounded-xl bg-afc-pink font-black text-lg text-white shadow-xs flex items-center justify-center shrink-0">
+                                    ＋
+                                </button>
+                            </div>
+
+                            <span class="text-xl font-black text-slate-300 px-0.5">-</span>
+
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="changeSingleScore('${m.id}', 'oppScore', -1)"
+                                    class="tap-btn w-9 h-10 rounded-xl bg-white border border-slate-300 font-black text-lg text-slate-600 shadow-2xs flex items-center justify-center shrink-0">
+                                    −
+                                </button>
+                                <span class="w-8 text-center text-3xl font-black text-slate-700 tabular-nums">
+                                    ${m.oppScore || 0}
+                                </span>
+                                <button type="button" onclick="changeSingleScore('${m.id}', 'oppScore', 1)"
+                                    class="tap-btn w-9 h-10 rounded-xl bg-afc-navy font-black text-lg text-white shadow-xs flex items-center justify-center shrink-0">
+                                    ＋
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // 前後半制スコア入力（合計バー + 前半行・後半行の上下2段横並び同時操作）
+                    scoreBoardHtml = `
+                        <div class="space-y-2">
+                            <div class="bg-afc-navy text-white rounded-xl py-2 px-3 flex items-center justify-center gap-3 border border-afc-gold/70 shadow-2xs">
+                                <span class="text-[11px] font-bold text-afc-gold">合計</span>
+                                <div class="flex items-center gap-2.5 text-2xl font-black tabular-nums">
+                                    <span class="text-white">${totals.our}</span>
+                                    <span class="text-afc-gold text-base">-</span>
+                                    <span class="text-white">${totals.opp}</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-afc-gold/90 tabular-nums">
+                                    (前半 ${m.ourFirstHalf || 0}-${m.oppFirstHalf || 0} / 後半 ${m.ourSecondHalf || 0}-${m.oppSecondHalf || 0})
+                                </span>
+                            </div>
+
+                            <!-- 前半行 -->
+                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1 bg-afc-bg rounded-xl p-1.5 border border-slate-200">
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'ourFirstHalf', -1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-white border border-slate-300 font-black text-base text-slate-600 flex items-center justify-center shrink-0">
+                                        −
+                                    </button>
+                                    <span class="w-7 text-center text-xl font-black text-afc-navy tabular-nums">
+                                        ${m.ourFirstHalf || 0}
+                                    </span>
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'ourFirstHalf', 1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-afc-navy font-black text-base text-white flex items-center justify-center shrink-0">
+                                        ＋
+                                    </button>
+                                </div>
+
+                                <span class="bg-afc-goldLight text-afc-navy border border-afc-gold text-[10px] font-extrabold px-1.5 py-1 rounded-md text-center shrink-0">
+                                    前半
+                                </span>
+
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'oppFirstHalf', -1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-white border border-slate-300 font-black text-base text-slate-600 flex items-center justify-center shrink-0">
+                                        −
+                                    </button>
+                                    <span class="w-7 text-center text-xl font-black text-slate-700 tabular-nums">
+                                        ${m.oppFirstHalf || 0}
+                                    </span>
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'oppFirstHalf', 1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-slate-600 font-black text-base text-white flex items-center justify-center shrink-0">
+                                        ＋
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 後半行 -->
+                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1 bg-afc-pinkLight/35 rounded-xl p-1.5 border border-afc-pink/30">
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'ourSecondHalf', -1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-white border border-slate-300 font-black text-base text-slate-600 flex items-center justify-center shrink-0">
+                                        −
+                                    </button>
+                                    <span class="w-7 text-center text-xl font-black text-afc-pink tabular-nums">
+                                        ${m.ourSecondHalf || 0}
+                                    </span>
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'ourSecondHalf', 1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-afc-pink font-black text-base text-white flex items-center justify-center shrink-0">
+                                        ＋
+                                    </button>
+                                </div>
+
+                                <span class="bg-afc-pink text-white text-[10px] font-extrabold px-1.5 py-1 rounded-md text-center shrink-0">
+                                    後半
+                                </span>
+
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'oppSecondHalf', -1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-white border border-slate-300 font-black text-base text-slate-600 flex items-center justify-center shrink-0">
+                                        −
+                                    </button>
+                                    <span class="w-7 text-center text-xl font-black text-slate-700 tabular-nums">
+                                        ${m.oppSecondHalf || 0}
+                                    </span>
+                                    <button type="button" onclick="changeHalfScore('${m.id}', 'oppSecondHalf', 1)"
+                                        class="tap-btn w-9 h-9 rounded-lg bg-slate-600 font-black text-base text-white flex items-center justify-center shrink-0">
+                                        ＋
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const gkHtml = isHalves ? `
+                    <div class="space-y-1.5 flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="bg-afc-goldLight text-afc-navy border border-afc-gold text-[10px] font-extrabold px-1.5 py-1 rounded shrink-0">前半GK</span>
+                            <select onchange="updateMatchField('${m.id}', 'gk1st', this.value)"
+                                class="w-full min-w-0 bg-afc-bg border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                                ${buildGkOptions(m.gk1st)}
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="bg-afc-pinkLight text-afc-pink border border-afc-pink/30 text-[10px] font-extrabold px-1.5 py-1 rounded shrink-0">後半GK</span>
+                            <select onchange="updateMatchField('${m.id}', 'gk2nd', this.value)"
+                                class="w-full min-w-0 bg-afc-bg border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                                ${buildGkOptions(m.gk2nd)}
+                            </select>
+                            <button type="button" onclick="copyFirstGkToSecond('${m.id}')" title="前半と同じGKをセット"
+                                class="tap-btn text-[10px] font-bold text-afc-navy bg-afc-goldLight hover:bg-afc-gold/40 px-2 py-1.5 rounded-lg border border-afc-gold shrink-0">
+                                前半と同じ
+                            </button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                        <span class="bg-afc-goldLight text-afc-navy border border-afc-gold text-[11px] font-extrabold px-2 py-1.5 rounded-lg shrink-0">GK</span>
+                        <select onchange="updateMatchField('${m.id}', 'gk1st', this.value)"
+                            class="w-full min-w-0 bg-afc-bg border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-afc-navy focus:outline-none focus:border-afc-pink">
+                            ${buildGkOptions(m.gk1st)}
+                        </select>
+                    </div>
+                `;
+
+                const goalsHtml = m.goals.length > 0 ? `
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        ${m.goals.map(g => {
+                            const periodBadge = g.period
+                                ? `<span class="text-[10px] ${g.period === '後半' ? 'bg-afc-pink' : 'bg-afc-navy'} text-white px-1.5 py-0.2 rounded mr-0.5">${escapeHtml(g.period)}</span>`
+                                : '';
+                            const playerLabel = g.playerId === 'OTHER'
+                                ? 'その他/OG'
+                                : `#${escapeHtml(g.playerNumber)} ${escapeHtml(g.playerName)}`;
+                            return `
+                                <span class="inline-flex items-center gap-1 bg-afc-goldLight/70 border border-afc-gold text-afc-navy text-xs font-bold px-2.5 py-1 rounded-lg">
+                                    ${periodBadge}
+                                    <span>${g.minute ? g.minute + '分 ' : ''}${playerLabel}</span>
+                                    <button type="button" onclick="removeGoal('${m.id}', '${g.id}')" class="ml-1 text-slate-400 hover:text-afc-pink p-0.5">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </span>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : `<div class="text-[11px] text-slate-400 mt-2">得点記録なし（「＋ 得点追加」で選手＆時間を入力）</div>`;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border border-afc-gold/70 overflow-hidden">
+                        <div class="bg-afc-navy/5 px-3 py-2 border-b border-afc-gold/40 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <div class="flex items-center gap-1 flex-1 min-w-0">
+                                    <input type="text" value="${escapeHtml(m.badge)}" placeholder="試合名"
+                                        onchange="updateMatchField('${m.id}', 'badge', this.value)"
+                                        class="w-24 bg-afc-navy text-afc-gold border border-afc-gold/60 text-xs font-extrabold px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-afc-pink">
+                                    <input type="text" value="${escapeHtml(m.time)}" placeholder="時間"
+                                        onchange="updateMatchField('${m.id}', 'time', this.value)"
+                                        class="w-14 bg-white border border-slate-300 text-afc-navy text-xs font-bold px-1.5 py-1 rounded-lg text-center focus:outline-none">
+                                    <input type="text" value="${escapeHtml(m.court)}" placeholder="コート"
+                                        onchange="updateMatchField('${m.id}', 'court', this.value)"
+                                        class="flex-1 min-w-0 bg-white border border-slate-300 text-afc-navy text-xs font-bold px-2 py-1 rounded-lg focus:outline-none">
+                                </div>
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onclick="moveMatch(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="text-slate-400 hover:text-afc-navy disabled:opacity-25 p-1" title="上へ移動">
+                                        <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="moveMatch(${idx}, 1)" ${idx === appState.matches.length - 1 ? 'disabled' : ''} class="text-slate-400 hover:text-afc-navy disabled:opacity-25 p-1" title="下へ移動">
+                                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="requestDeleteMatch('${m.id}')" class="text-slate-400 hover:text-afc-pink p-1.5" title="試合削除">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px]">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-slate-500 font-bold">形式:</span>
+                                    <button type="button" onclick="toggleMatchFormat('${m.id}')"
+                                        class="tap-btn bg-white border border-afc-gold text-afc-navy font-extrabold px-2.5 py-0.5 rounded-md shadow-2xs flex items-center gap-1">
+                                        <span>${isHalves ? `${m.minutes}分ハーフ（前後半）` : `${m.minutes}分1本`}</span>
+                                        <i data-lucide="repeat" class="w-3 h-3 text-afc-pink"></i>
+                                    </button>
+                                </div>
+                                <label class="inline-flex items-center gap-1 text-afc-navy font-bold cursor-pointer">
+                                    <input type="checkbox" ${m.pkEnabled ? 'checked' : ''} onchange="updateMatchField('${m.id}', 'pkEnabled', this.checked)" class="rounded accent-afc-pink">
+                                    <span>PK戦</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="p-3">
+                            ${teamHeaderRowHtml}
+                            ${scoreBoardHtml}
+
+                            ${m.pkEnabled ? `
+                                <div class="mt-2.5 flex items-center justify-between bg-afc-goldLight/60 px-3 py-2 rounded-xl border border-afc-gold">
+                                    <span class="text-xs font-extrabold text-afc-navy">PK戦スコア</span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="changePkScore('${m.id}', 'ourPk', -1)" class="tap-btn w-8 h-8 rounded-lg bg-white border border-afc-gold font-bold text-afc-navy">−</button>
+                                        <span class="w-5 text-center font-black text-sm text-afc-pink tabular-nums">${m.ourPk}</span>
+                                        <button type="button" onclick="changePkScore('${m.id}', 'ourPk', 1)" class="tap-btn w-8 h-8 rounded-lg bg-white border border-afc-gold font-bold text-afc-navy">＋</button>
+                                        <span class="font-bold text-slate-400">-</span>
+                                        <button type="button" onclick="changePkScore('${m.id}', 'oppPk', -1)" class="tap-btn w-8 h-8 rounded-lg bg-white border border-afc-gold font-bold text-afc-navy">−</button>
+                                        <span class="w-5 text-center font-black text-sm text-afc-navy tabular-nums">${m.oppPk}</span>
+                                        <button type="button" onclick="changePkScore('${m.id}', 'oppPk', 1)" class="tap-btn w-8 h-8 rounded-lg bg-white border border-afc-gold font-bold text-afc-navy">＋</button>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                ${gkHtml}
+                                <button type="button" onclick="openGoalModal('${m.id}')"
+                                    class="tap-btn bg-afc-pink hover:bg-afc-pinkDark text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-xs shrink-0 flex items-center gap-1 self-stretch">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 得点追加
+                                </button>
+                            </div>
+
+                            ${goalsHtml}
+
+                            <div class="mt-2.5">
+                                <input type="text" value="${escapeHtml(m.memo)}" placeholder="メモ（失点時間、交代、ナイスプレーなど）"
+                                    onchange="updateMatchField('${m.id}', 'memo', this.value)"
+                                    class="w-full bg-afc-bg border border-slate-200 rounded-xl px-3 py-2 text-xs text-afc-navy placeholder-slate-400 focus:outline-none focus:border-afc-pink">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        // ==========================================
+        // 4. 大会履歴（蓄積・振り返り・呼び出し）
+        // ==========================================
+        function saveCurrentTournamentToHistory() {
+            if (!Array.isArray(appState.history)) appState.history = [];
+            const eventId = appState.event.id || ('ev_' + Date.now());
+            appState.event.id = eventId;
+
+            const recordSummary = calcMatchesRecord(appState.matches);
+            const snapshot = {
+                id: eventId,
+                savedAt: new Date().toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                event: JSON.parse(JSON.stringify(appState.event)),
+                matches: JSON.parse(JSON.stringify(appState.matches)),
+                summary: recordSummary
+            };
+
+            const existingIdx = appState.history.findIndex(h => h.id === eventId);
+            if (existingIdx >= 0) {
+                appState.history[existingIdx] = snapshot;
+                showToast('履歴の大会データを上書き更新しました！');
+            } else {
+                appState.history.unshift(snapshot);
+                showToast('大会結果を「大会履歴」に蓄積保存しました！');
+            }
+
+            saveState();
+            renderHeader();
+            renderHistory();
+            renderPlayerStats();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const history = appState.history || [];
+            document.getElementById('history-count').textContent = history.length;
+
+            let totalW = 0, totalD = 0, totalL = 0, totalGf = 0, totalGa = 0;
+            history.forEach(h => {
+                const rec = h.summary || calcMatchesRecord(h.matches);
+                totalW += rec.wins;
+                totalD += rec.draws;
+                totalL += rec.losses;
+                totalGf += rec.gf;
+                totalGa += rec.ga;
+            });
+
+            document.getElementById('hist-total-events').textContent = `${history.length}大会`;
+            document.getElementById('hist-total-wdl').textContent = `${totalW}勝${totalD}分${totalL}敗`;
+            document.getElementById('hist-total-gf').textContent = totalGf;
+            document.getElementById('hist-total-ga').textContent = totalGa;
+
+            if (history.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-afc-gold/70 text-slate-400 text-xs leading-relaxed">
+                        まだ蓄積された大会履歴がありません。<br>
+                        右上の「大会保存」ボタンから試合結果を保存すると、ここに記録が蓄積されます。
+                    </div>
+                `;
+                return;
+            }
+
+            const getPlayerLabel = (id) => {
+                if (!id) return '';
+                const p = appState.players.find(x => x.id === id);
+                return p ? `#${p.number} ${p.name}` : '';
+            };
+
+            listEl.innerHTML = history.map(h => {
+                const ev = h.event || {};
+                const rec = h.summary || calcMatchesRecord(h.matches);
+                const matchesHtml = (h.matches || []).map(m => {
+                    const totals = getMatchTotals(m);
+                    const opp = m.opponent && m.opponent.trim() ? m.opponent.trim() : '◯◯';
+                    const isHalves = m.formatType === 'halves';
+                    const subStr = isHalves ? ` (前${m.ourFirstHalf || 0}-${m.oppFirstHalf || 0}/後${m.ourSecondHalf || 0}-${m.oppSecondHalf || 0})` : '';
+                    const pkStr = m.pkEnabled ? ` [PK ${m.ourPk}-${m.oppPk}]` : '';
+
+                    const gkStr = isHalves
+                        ? [m.gk1st ? `前:${getPlayerLabel(m.gk1st)}` : '', m.gk2nd ? `後:${getPlayerLabel(m.gk2nd)}` : ''].filter(Boolean).join(' / ')
+                        : getPlayerLabel(m.gk1st);
+
+                    const goalsStr = (m.goals || []).map(g => {
+                        const pPrefix = g.period ? `${g.period}` : '';
+                        const minStr = g.minute ? `${g.minute}分` : '';
+                        const nStr = g.playerId === 'OTHER' ? 'その他/OG' : `#${g.playerNumber} ${g.playerName}`;
+                        return `${pPrefix}${minStr} ${nStr}`;
+                    }).join('、');
+
+                    return `
+                        <div class="py-2 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="bg-afc-navy text-afc-gold text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0">${escapeHtml(m.badge)}</span>
+                                    <span class="font-extrabold text-afc-navy truncate">vs ${escapeHtml(opp)}</span>
+                                </div>
+                                <div class="font-black text-afc-pink tabular-nums shrink-0">
+                                    ${totals.our} - ${totals.opp}<span class="text-[10px] text-slate-500 font-bold">${escapeHtml(subStr + pkStr)}</span>
+                                </div>
+                            </div>
+                            ${(goalsStr || gkStr) ? `
+                                <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
+                                    ${goalsStr ? `<span>⚽ ${escapeHtml(goalsStr)}</span>` : ''}
+                                    ${gkStr ? `<span class="text-afc-navy font-bold">🧤 ${escapeHtml(gkStr)}</span>` : ''}
+                                </div>
+                            ` : ''}
+                            ${m.memo && m.memo.trim() ? `<div class="mt-0.5 text-[10px] text-slate-500">📝 ${escapeHtml(m.memo.trim())}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-afc-gold/70">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-extrabold text-afc-navy bg-afc-goldLight px-1.5 py-0.5 rounded border border-afc-gold tabular-nums">${escapeHtml(ev.date || '')}</span>
+                                    ${ev.finalResult ? `<span class="text-[10px] font-black text-afc-navy bg-afc-gold px-2 py-0.5 rounded">🏆 ${escapeHtml(ev.finalResult)}</span>` : ''}
+                                </div>
+                                <h3 class="font-extrabold text-sm text-afc-navy mt-1">${escapeHtml(ev.title || '大会記録')}</h3>
+                                <div class="text-[11px] font-bold text-slate-500 mt-0.5 tabular-nums">
+                                    戦績：${rec.wins}勝 ${rec.draws}分 ${rec.losses}敗（得点 ${rec.gf} / 失点 ${rec.ga}）
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="requestLoadHistory('${h.id}')" class="tap-btn bg-afc-navy hover:bg-afc-navyLight text-afc-gold text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg border border-afc-gold flex items-center gap-1" title="画面に呼び出して再編集・スクショ表示">
+                                    <i data-lucide="folder-open" class="w-3 h-3"></i> 呼出
+                                </button>
+                                <button type="button" onclick="requestDeleteHistory('${h.id}')" class="tap-btn bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 p-2 rounded-lg" title="削除">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            ${matchesHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function requestLoadHistory(historyId) {
+            historyIdToLoad = historyId;
+            document.getElementById('load-history-modal').classList.remove('hidden');
+        }
+
+        function confirmLoadHistory() {
+            if (!historyIdToLoad) return;
+            const target = (appState.history || []).find(h => h.id === historyIdToLoad);
+            historyIdToLoad = null;
+            closeModal('load-history-modal');
+            if (!target) return;
+
+            appState.event = JSON.parse(JSON.stringify(target.event));
+            appState.matches = JSON.parse(JSON.stringify(target.matches));
+            saveState();
+            renderAll();
+            switchTab('matches');
+            showToast(`「${appState.event.title}」を呼び出しました`);
+        }
+
+        function requestDeleteHistory(historyId) {
+            historyIdToDelete = historyId;
+            document.getElementById('delete-history-modal').classList.remove('hidden');
+        }
+
+        function confirmDeleteHistory() {
+            if (!historyIdToDelete) return;
+            appState.history = (appState.history || []).filter(h => h.id !== historyIdToDelete);
+            historyIdToDelete = null;
+            saveState();
+            closeModal('delete-history-modal');
+            renderHeader();
+            renderHistory();
+            renderPlayerStats();
+            showToast('履歴を削除しました');
+        }
+
+        // ==========================================
+        // 5. スコア操作・試合管理ロジック
+        // ==========================================
+        function changeSingleScore(matchId, field, delta) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            m[field] = Math.max(0, (m[field] || 0) + delta);
+            saveState();
+            renderMatches();
+            updateStats();
+        }
+
+        function changeHalfScore(matchId, field, delta) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            m[field] = Math.max(0, (m[field] || 0) + delta);
+            m.ourScore = (m.ourFirstHalf || 0) + (m.ourSecondHalf || 0);
+            m.oppScore = (m.oppFirstHalf || 0) + (m.oppSecondHalf || 0);
+            saveState();
+            renderMatches();
+            updateStats();
+        }
+
+        function changePkScore(matchId, field, delta) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            m[field] = Math.max(0, (m[field] || 0) + delta);
+            saveState();
+            renderMatches();
+            updateStats();
+        }
+
+        function updateMatchField(matchId, field, value) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            m[field] = value;
+            saveState();
+            if (field === 'pkEnabled') renderMatches();
+            updateStats();
+        }
+
+        function moveMatch(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= appState.matches.length) return;
+            const temp = appState.matches[index];
+            appState.matches[index] = appState.matches[targetIndex];
+            appState.matches[targetIndex] = temp;
+            saveState();
+            renderMatches();
+        }
+
+        function toggleMatchFormat(matchId) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            if (m.formatType === 'single') {
+                m.formatType = 'halves';
+                if ((m.ourScore > 0 || m.oppScore > 0) && m.ourFirstHalf === 0 && m.ourSecondHalf === 0) {
+                    m.ourFirstHalf = m.ourScore;
+                    m.oppFirstHalf = m.oppScore;
+                }
+            } else {
+                m.formatType = 'single';
+                const totals = getMatchTotals(m);
+                m.ourScore = totals.our;
+                m.oppScore = totals.opp;
+            }
+            saveState();
+            renderMatches();
+            updateStats();
+            showToast(m.formatType === 'halves' ? '前後半モードに切り替えました' : '1本制モードに切り替えました');
+        }
+
+        function copyFirstGkToSecond(matchId) {
+            const m = appState.matches.find(x => x.id === matchId);
+            if (!m) return;
+            m.gk2nd = m.gk1st;
+            saveState();
+            renderMatches();
+            showToast('後半GKに前半と同じ選手をセットしました');
+        }
+
+        function addNewMatch() {
+            const nextNum = appState.matches.length + 1;
+            const ev = appState.event;
+            const defaultBadge = ev.formatType === 'single' ? `${nextNum}本目` : `第${nextNum}試合`;
+            const newMatch = createMatchObj({
+                badge: defaultBadge,
+                time: '',
+                court: '',
+                opponent: '◯◯',
+                formatType: ev.formatType || 'single',
+                minutes: ev.minutes || 15
+            });
+            appState.matches.push(newMatch);
+            saveState();
+            renderMatches();
+            updateStats();
+            showToast(`「${defaultBadge}」を追加しました`);
+        }
+
+        function requestDeleteMatch(matchId) {
+            matchIdToDelete = matchId;
+            document.getElementById('delete-match-modal').classList.remove('hidden');
+        }
+
+        function confirmDeleteMatch() {
+            if (!matchIdToDelete) return;
+            appState.matches = appState.matches.filter(m => m.id !== matchIdToDelete);
+            matchIdToDelete = null;
+            saveState();
+            closeModal('delete-match-modal');
+            renderMatches();
+            updateStats();
+            showToast('試合を削除しました');
+        }
+
+        function updateEventField(field, value) {
+            appState.event[field] = value;
+            saveState();
+        }
+
+        // ==========================================
+        // 6. 大会設定モーダル & バックアップ復元 & ワンタップ切替
+        // ==========================================
+        function openEventModal() {
+            const ev = appState.event;
+            document.getElementById('edit-event-title').value = ev.title || '';
+            document.getElementById('edit-event-team').value = ev.teamName || 'あざみ野FC';
+            document.getElementById('edit-event-date').value = ev.date || '';
+            document.getElementById('edit-event-venue').value = ev.venue || '';
+            document.getElementById('edit-event-players').value = ev.playerCount || '8人制';
+            document.getElementById('edit-event-minutes').value = ev.minutes || 15;
+            document.getElementById('apply-format-all').checked = false;
+            document.getElementById('restore-box').classList.add('hidden');
+            selectDefaultFormatType(ev.formatType || 'single');
+            document.getElementById('event-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function selectDefaultFormatType(type) {
+            tempDefaultFormatType = type;
+            const btnSingle = document.getElementById('fmt-btn-single');
+            const btnHalves = document.getElementById('fmt-btn-halves');
+            if (type === 'single') {
+                btnSingle.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 border-afc-navy bg-afc-navy text-afc-gold transition text-center';
+                btnHalves.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 border-slate-200 bg-white text-afc-navy transition text-center';
+            } else {
+                btnHalves.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 border-afc-pink bg-afc-pink text-white transition text-center';
+                btnSingle.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs border-2 border-slate-200 bg-white text-afc-navy transition text-center';
+            }
+        }
+
+        function saveEventSettings() {
+            const title = document.getElementById('edit-event-title').value.trim();
+            const teamName = document.getElementById('edit-event-team').value.trim();
+            const date = document.getElementById('edit-event-date').value.trim();
+            const venue = document.getElementById('edit-event-venue').value.trim();
+            const playerCount = document.getElementById('edit-event-players').value;
+            const minutes = parseInt(document.getElementById('edit-event-minutes').value, 10) || 15;
+            const applyAll = document.getElementById('apply-format-all').checked;
+
+            appState.event.title = title || '◯◯大会';
+            appState.event.teamName = teamName || 'あざみ野FC';
+            appState.event.date = date;
+            appState.event.venue = venue;
+            appState.event.playerCount = playerCount;
+            appState.event.formatType = tempDefaultFormatType;
+            appState.event.minutes = minutes;
+
+            if (applyAll) {
+                appState.matches.forEach(m => {
+                    m.formatType = tempDefaultFormatType;
+                    m.minutes = minutes;
+                });
+            }
+
+            saveState();
+            closeModal('event-modal');
+            renderAll();
+            showToast('設定を保存しました');
+        }
+
+        function exportBackupJson() {
+            const jsonStr = JSON.stringify(appState);
+            const tempInput = document.createElement('textarea');
+            tempInput.value = jsonStr;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('全データ（履歴・選手含む）をコピーしました！');
+            } catch (e) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function toggleRestoreBox() {
+            document.getElementById('restore-box').classList.toggle('hidden');
+        }
+
+        function importBackupJson() {
+            const raw = document.getElementById('restore-json-input').value.trim();
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.event && Array.isArray(parsed.matches) && Array.isArray(parsed.players)) {
+                    if (!Array.isArray(parsed.history)) parsed.history = [];
+                    appState = parsed;
+                    saveState();
+                    closeModal('event-modal');
+                    renderAll();
+                    showToast('データを復元しました！');
+                } else {
+                    showToast('データ形式が正しくありません');
+                }
+            } catch (e) {
+                showToast('データの読み込みに失敗しました');
+            }
+        }
+
+        function openPresetModal() {
+            const modal = document.getElementById('preset-modal');
+            modal.classList.remove('hidden');
+            bindPresetModalButtons();
+            refreshIcons();
+        }
+
+        function bindPresetModalButtons() {
+            const modal = document.getElementById('preset-modal');
+            if (!modal || modal.dataset.bound === 'true') return;
+            modal.dataset.bound = 'true';
+
+            modal.addEventListener('click', (e) => {
+                const btn = e.target.closest('.preset-option-btn');
+                if (!btn) return;
+                const presetType = btn.getAttribute('data-preset');
+                if (presetType) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    switchPresetOneTap(presetType);
+                }
+            });
+        }
+
+        // ワンタップで即座に大会/TRMベースを切り替える処理
+        function switchPresetOneTap(presetType) {
+            try {
+                const newPreset = createPresetState(presetType);
+                appState.event = {
+                    ...newPreset.event,
+                    finalResult: ''
+                };
+                appState.matches = newPreset.matches.map(m => ({ ...m }));
+
+                const finalResultInput = document.getElementById('final-result-input');
+                if (finalResultInput) {
+                    finalResultInput.value = '';
+                }
+
+                saveState();
+                closeModal('preset-modal');
+                switchTab('matches');
+                renderAll();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('新しいベースに切り替えました');
+            } catch (err) {
+                console.error('Preset switch error:', err);
+                showToast('切替処理中にエラーが発生しました');
+            }
+        }
+
+        function applyPreset(presetType) {
+            switchPresetOneTap(presetType);
+        }
+
+        // ==========================================
+        // 7. 選手管理（追加・編集・削除・一括登録）
+        // ==========================================
+        function addPlayer(e) {
+            e.preventDefault();
+            const numInput = document.getElementById('new-player-num');
+            const nameInput = document.getElementById('new-player-name');
+            const number = numInput.value.trim();
+            const name = nameInput.value.trim();
+            if (!number || !name) return;
+
+            appState.players.push({
+                id: 'p_' + Date.now(),
+                number: number,
+                name: name
+            });
+            numInput.value = '';
+            nameInput.value = '';
+            saveState();
+            renderPlayers();
+            showToast(`#${number} ${name} を追加しました`);
+        }
+
+        function openEditPlayerModal(playerId) {
+            const p = appState.players.find(x => x.id === playerId);
+            if (!p) return;
+            editingPlayerId = playerId;
+            document.getElementById('edit-p-num').value = p.number;
+            document.getElementById('edit-p-name').value = p.name;
+            document.getElementById('edit-player-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function saveEditingPlayer() {
+            const p = appState.players.find(x => x.id === editingPlayerId);
+            if (!p) return;
+            const num = document.getElementById('edit-p-num').value.trim();
+            const name = document.getElementById('edit-p-name').value.trim();
+            if (!num || !name) return;
+            p.number = num;
+            p.name = name;
+            saveState();
+            closeModal('edit-player-modal');
+            renderPlayers();
+            renderMatches();
+            showToast('選手情報を更新しました');
+        }
+
+        function deleteEditingPlayer() {
+            if (!editingPlayerId) return;
+            appState.players = appState.players.filter(p => p.id !== editingPlayerId);
+            editingPlayerId = null;
+            saveState();
+            closeModal('edit-player-modal');
+            renderPlayers();
+            renderMatches();
+            showToast('選手を削除しました');
+        }
+
+        function openBulkPlayerModal() {
+            document.getElementById('bulk-player-textarea').value = '';
+            document.getElementById('bulk-player-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function clearAllPlayers() {
+            appState.players = [];
+            saveState();
+            closeModal('bulk-player-modal');
+            renderPlayers();
+            renderMatches();
+            showToast('選手リストを空にしました');
+        }
+
+        function importBulkPlayers() {
+            const text = document.getElementById('bulk-player-textarea').value.trim();
+            if (!text) return;
+            const lines = text.split(/\r?\n/);
+            let added = 0;
+            lines.forEach((line, idx) => {
+                const trimmed = line.trim().replace(/^#/, '');
+                if (!trimmed) return;
+                const match = trimmed.match(/^(\d+)[\s　,、:：]+(.+)$/);
+                if (match) {
+                    appState.players.push({
+                        id: 'p_' + Date.now() + '_' + idx,
+                        number: match[1],
+                        name: match[2].trim()
+                    });
+                    added++;
+                }
+            });
+            if (added > 0) {
+                saveState();
+                closeModal('bulk-player-modal');
+                renderPlayers();
+                renderMatches();
+                showToast(`${added}名の選手を一括登録しました`);
+            } else {
+                showToast('「背番号 名前」の形式で入力してください');
+            }
+        }
+
+        // ==========================================
+        // 8. 得点追加モーダル（1本制/前後半制 区分対応）
+        // ==========================================
+        function openGoalModal(matchId) {
+            currentGoalMatchId = matchId;
+            selectedGoalPlayerId = null;
+            document.getElementById('modal-goal-minute').value = '';
+            document.getElementById('goal-auto-increment').checked = true;
+
+            const match = appState.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const periodBtnsEl = document.getElementById('goal-period-buttons');
+            if (match.formatType === 'halves') {
+                periodBtnsEl.innerHTML = `
+                    <button type="button" id="goal-period-btn-前半" onclick="selectGoalPeriod('前半')"
+                        class="py-2.5 rounded-xl font-extrabold text-xs border-2 transition">前半</button>
+                    <button type="button" id="goal-period-btn-後半" onclick="selectGoalPeriod('後半')"
+                        class="py-2.5 rounded-xl font-extrabold text-xs border-2 transition">後半</button>
+                `;
+                const initialPeriod = (match.ourSecondHalf > 0 || match.oppSecondHalf > 0) ? '後半' : '前半';
+                selectGoalPeriod(initialPeriod);
+            } else {
+                periodBtnsEl.innerHTML = `
+                    <button type="button" id="goal-period-btn-1本目" onclick="selectGoalPeriod('1本目')"
+                        class="py-2.5 rounded-xl font-extrabold text-xs border-2 transition">1本目</button>
+                    <button type="button" id="goal-period-btn-延長" onclick="selectGoalPeriod('延長')"
+                        class="py-2.5 rounded-xl font-extrabold text-xs border-2 transition">延長</button>
+                `;
+                selectGoalPeriod('1本目');
+            }
+
+            const playerBtnsEl = document.getElementById('modal-player-buttons');
+            let btnsHtml = appState.players.map(p => `
+                <button type="button" id="goal-p-btn-${p.id}" onclick="selectGoalPlayer('${p.id}')"
+                    class="goal-player-btn tap-btn border border-slate-200 bg-afc-bg hover:bg-afc-goldLight rounded-xl p-2 text-left flex items-center gap-1.5">
+                    <span class="w-6 h-6 rounded-full bg-afc-navy text-afc-gold border border-afc-gold text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums">
+                        ${escapeHtml(p.number)}
+                    </span>
+                    <span class="text-xs font-bold text-afc-navy truncate">${escapeHtml(p.name)}</span>
+                </button>
+            `).join('');
+
+            btnsHtml += `
+                <button type="button" id="goal-p-btn-OTHER" onclick="selectGoalPlayer('OTHER')"
+                    class="goal-player-btn tap-btn border border-slate-200 bg-afc-bg hover:bg-afc-pinkLight rounded-xl p-2 text-center flex items-center justify-center">
+                    <span class="text-xs font-extrabold text-slate-600">その他 / OG</span>
+                </button>
+            `;
+            playerBtnsEl.innerHTML = btnsHtml;
+
+            const maxMin = Math.min(Math.max(match.minutes || 15, 15), 25);
+            const minBtnsEl = document.getElementById('minute-buttons');
+            let minHtml = '';
+            for (let i = 1; i <= maxMin; i++) {
+                minHtml += `
+                    <button type="button" onclick="document.getElementById('modal-goal-minute').value = ${i}"
+                        class="tap-btn py-2 rounded-lg bg-afc-bg hover:bg-afc-goldLight active:bg-afc-gold/40 text-xs font-bold text-afc-navy tabular-nums">
+                        ${i}分
+                    </button>
+                `;
+            }
+            minBtnsEl.innerHTML = minHtml;
+
+            document.getElementById('goal-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function selectGoalPeriod(period) {
+            selectedGoalPeriod = period;
+            const btns = document.querySelectorAll('#goal-period-buttons button');
+            btns.forEach(btn => {
+                btn.className = 'py-2.5 rounded-xl font-extrabold text-xs border-2 border-slate-200 bg-afc-bg text-afc-navy transition';
+            });
+            const active = document.getElementById(`goal-period-btn-${period}`);
+            if (active) {
+                if (period === '後半' || period === '延長') {
+                    active.className = 'py-2.5 rounded-xl font-extrabold text-xs border-2 border-afc-pink bg-afc-pink text-white transition';
+                } else {
+                    active.className = 'py-2.5 rounded-xl font-extrabold text-xs border-2 border-afc-navy bg-afc-navy text-afc-gold transition';
+                }
+            }
+        }
+
+        function selectGoalPlayer(playerId) {
+            selectedGoalPlayerId = playerId;
+            document.querySelectorAll('.goal-player-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-afc-pink', 'bg-afc-pinkLight', 'border-afc-pink');
+                btn.classList.add('bg-afc-bg', 'border-slate-200');
+            });
+            const active = document.getElementById(`goal-p-btn-${playerId}`);
+            if (active) {
+                active.classList.remove('bg-afc-bg', 'border-slate-200');
+                active.classList.add('ring-2', 'ring-afc-pink', 'bg-afc-pinkLight', 'border-afc-pink');
+            }
+        }
+
+        function confirmAddGoal() {
+            if (!currentGoalMatchId) return;
+            if (!selectedGoalPlayerId) {
+                showToast('得点した選手をタップしてください');
+                return;
+            }
+
+            const match = appState.matches.find(m => m.id === currentGoalMatchId);
+            if (!match) return;
+
+            const minute = document.getElementById('modal-goal-minute').value.trim();
+            const autoInc = document.getElementById('goal-auto-increment').checked;
+
+            let playerNumber = '';
+            let playerName = 'その他/OG';
+
+            if (selectedGoalPlayerId !== 'OTHER') {
+                const p = appState.players.find(x => x.id === selectedGoalPlayerId);
+                if (p) {
+                    playerNumber = p.number;
+                    playerName = p.name;
+                }
+            }
+
+            match.goals.push({
+                id: 'g_' + Date.now(),
+                period: selectedGoalPeriod || '',
+                playerId: selectedGoalPlayerId,
+                playerNumber: playerNumber,
+                playerName: playerName,
+                minute: minute
+            });
+
+            if (autoInc) {
+                if (match.formatType === 'halves') {
+                    if (selectedGoalPeriod === '後半') {
+                        match.ourSecondHalf = (match.ourSecondHalf || 0) + 1;
+                    } else {
+                        match.ourFirstHalf = (match.ourFirstHalf || 0) + 1;
+                    }
+                    match.ourScore = (match.ourFirstHalf || 0) + (match.ourSecondHalf || 0);
+                } else {
+                    match.ourScore = (match.ourScore || 0) + 1;
+                }
+            }
+
+            saveState();
+            closeModal('goal-modal');
+            renderMatches();
+            updateStats();
+            showToast('ゴールを記録しました！');
+        }
+
+        function removeGoal(matchId, goalId) {
+            const match = appState.matches.find(m => m.id === matchId);
+            if (!match) return;
+            const targetGoal = match.goals.find(g => g.id === goalId);
+            match.goals = match.goals.filter(g => g.id !== goalId);
+
+            if (match.formatType === 'halves' && targetGoal) {
+                if (targetGoal.period === '後半') {
+                    match.ourSecondHalf = Math.max(0, (match.ourSecondHalf || 0) - 1);
+                } else {
+                    match.ourFirstHalf = Math.max(0, (match.ourFirstHalf || 0) - 1);
+                }
+                match.ourScore = (match.ourFirstHalf || 0) + (match.ourSecondHalf || 0);
+            } else {
+                match.ourScore = Math.max(0, (match.ourScore || 0) - 1);
+            }
+
+            saveState();
+            renderMatches();
+            updateStats();
+        }
+
+        // ==========================================
+        // 9. 戦績集計 & iPhoneメモ用テキスト生成
+        // ==========================================
+        function updateStats() {
+            const rec = calcMatchesRecord(appState.matches);
+            document.getElementById('stat-win').textContent = rec.wins;
+            document.getElementById('stat-draw').textContent = rec.draws;
+            document.getElementById('stat-loss').textContent = rec.losses;
+            document.getElementById('stat-gf').textContent = rec.gf;
+            document.getElementById('stat-ga').textContent = rec.ga;
+            document.getElementById('stat-gd').textContent = rec.gd > 0 ? `+${rec.gd}` : rec.gd;
+        }
+
+        function openCopyModal() {
+            const ev = appState.event;
+            const teamName = ev.teamName || 'あざみ野FC';
+            const fmtLabel = ev.formatType === 'halves' ? `${ev.minutes}分ハーフ` : `${ev.minutes}分1本`;
+
+            const getPlayerStr = (id) => {
+                if (!id) return '未記入';
+                const p = appState.players.find(x => x.id === id);
+                return p ? `#${p.number} ${p.name}` : '未記入';
+            };
+
+            let text = `⚽ ${ev.title}\n`;
+            if (ev.date || ev.venue) {
+                text += `📅 ${[ev.date, ev.venue].filter(Boolean).join('｜')}（${ev.playerCount}・${fmtLabel}）\n`;
+            }
+            text += `━━━━━━━━━━━━━━━\n\n`;
+
+            appState.matches.forEach(m => {
+                const totals = getMatchTotals(m);
+                const opp = m.opponent.trim() || '◯◯';
+                const timeCourt = [m.time, m.court].filter(Boolean).join('｜');
+                const pkStr = m.pkEnabled ? ` (PK ${m.ourPk}-${m.oppPk})` : '';
+
+                text += `■ ${m.badge}${timeCourt ? ' ' + timeCourt : ''}\n`;
+                text += `${teamName} ${totals.our} - ${totals.opp}${pkStr} ${opp}\n`;
+
+                if (m.formatType === 'halves') {
+                    text += `（前半 ${m.ourFirstHalf || 0}-${m.oppFirstHalf || 0} / 後半 ${m.ourSecondHalf || 0}-${m.oppSecondHalf || 0}）\n`;
+                    text += `・GK：前半 ${getPlayerStr(m.gk1st)} / 後半 ${getPlayerStr(m.gk2nd)}\n`;
+                } else {
+                    text += `・GK：${getPlayerStr(m.gk1st)}\n`;
+                }
+
+                if (m.goals.length > 0) {
+                    const goalList = m.goals.map(g => {
+                        const pPrefix = g.period ? `${g.period}` : '';
+                        const minStr = g.minute ? `${g.minute}分` : '';
+                        const nameStr = g.playerId === 'OTHER' ? 'その他/OG' : `#${g.playerNumber} ${g.playerName}`;
+                        return `${pPrefix}${minStr}（${nameStr}）`;
+                    }).join('、');
+                    text += `・得点：${goalList}\n`;
+                } else {
+                    text += `・得点：なし\n`;
+                }
+
+                if (m.memo.trim()) {
+                    text += `・メモ：${m.memo.trim()}\n`;
+                }
+                text += `\n`;
+            });
+
+            const rec = calcMatchesRecord(appState.matches);
+            text += `━━━━━━━━━━━━━━━\n`;
+            text += `📊 戦績：${rec.wins}勝 ${rec.draws}分 ${rec.losses}敗（総得点 ${rec.gf} / 総失点 ${rec.ga}）\n`;
+            if (ev.finalResult && ev.finalResult.trim()) {
+                text += `🏆 結果：${ev.finalResult.trim()}\n`;
+            }
+
+            document.getElementById('export-textarea').value = text;
+            document.getElementById('copy-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function copyExportText() {
+            const textarea = document.getElementById('export-textarea');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('iPhoneメモ用にコピーしました！');
+                closeModal('copy-modal');
+            } catch (e) {
+                showToast('コピーに失敗しました');
+            }
+        }
+
+        // ==========================================
+        // 10. ユーティリティ
+        // ==========================================
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2400);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==========================================
+        // 11. 📸 スクショ表示モード（枚数選択：自動 | 1枚 | 2枚 | 3枚 ＋ ページ切替）
+        // ==========================================
+        function getRecommendedSplitPages() {
+            const totalMatches = appState.matches.length;
+            if (totalMatches >= 9) return 3;
+            if (totalMatches >= 6) return 2;
+            if (totalMatches <= 1) return 1;
+
+            let totalDetailLines = 0;
+            appState.matches.forEach(m => {
+                const goalRows = (m.goals || []).length;
+                const gkRows = m.formatType === 'halves'
+                    ? (m.gk1st ? 1 : 0) + (m.gk2nd ? 1 : 0)
+                    : (m.gk1st ? 1 : 0);
+                const memoRows = (m.memo && m.memo.trim()) ? 1 : 0;
+                totalDetailLines += Math.max(goalRows, gkRows) + memoRows;
+            });
+
+            if (totalMatches >= 5 && totalDetailLines >= 9) return 2;
+            if (totalMatches >= 4 && totalDetailLines >= 14) return 2;
+            return 1;
+        }
+
+        function getEffectiveTotalPages() {
+            const totalMatches = appState.matches.length;
+            if (totalMatches === 0) return 1;
+
+            let desired = 1;
+            if (screenshotSplitMode === 'auto') {
+                desired = getRecommendedSplitPages();
+            } else {
+                desired = parseInt(screenshotSplitMode, 10) || 1;
+            }
+            return Math.min(desired, Math.max(1, totalMatches));
+        }
+
+        function openScreenshotMode() {
+            document.body.classList.add('screenshot-active');
+            document.getElementById('screenshot-overlay').classList.remove('hidden');
+            exitPureCaptureMode();
+
+            screenshotSplitMode = 'auto';
+            screenshotCurrentPage = 1;
+
+            const totalPages = getEffectiveTotalPages();
+            const displayedCount = Math.ceil(appState.matches.length / totalPages);
+
+            if (displayedCount <= 4) screenshotDensityMode = 'spacious';
+            else if (displayedCount === 5) screenshotDensityMode = 'normal';
+            else if (displayedCount === 6) screenshotDensityMode = 'compact';
+            else screenshotDensityMode = 'ultra';
+
+            renderScreenshotView();
+            refreshIcons();
+
+            if (totalPages >= 2) {
+                showToast(`試合・文字数が多いため${totalPages}枚表示に自動分割しました`);
+            }
+        }
+
+        function closeScreenshotMode() {
+            document.body.classList.remove('screenshot-active');
+            document.getElementById('screenshot-overlay').classList.add('hidden');
+            exitPureCaptureMode();
+        }
+
+        function setScreenshotDensity(mode) {
+            screenshotDensityMode = mode;
+            renderScreenshotView();
+        }
+
+        function setScreenshotSplitMode(mode) {
+            screenshotSplitMode = mode;
+            screenshotCurrentPage = 1;
+
+            const totalPages = getEffectiveTotalPages();
+            const displayedCount = Math.ceil(appState.matches.length / totalPages);
+
+            if (displayedCount <= 4) screenshotDensityMode = 'spacious';
+            else if (displayedCount === 5) screenshotDensityMode = 'normal';
+            else if (displayedCount === 6) screenshotDensityMode = 'compact';
+            else screenshotDensityMode = 'ultra';
+
+            renderScreenshotView();
+        }
+
+        function setScreenshotCurrentPage(pageNum) {
+            screenshotCurrentPage = pageNum;
+            renderScreenshotView();
+        }
+
+        function enterPureCaptureMode() {
+            document.getElementById('ss-control-bar').classList.add('hidden');
+            const tapLayer = document.getElementById('ss-tap-restore-layer');
+            const hint = document.getElementById('ss-capture-hint');
+            tapLayer.classList.remove('hidden');
+            hint.style.opacity = '1';
+
+            if (captureHintTimer) clearTimeout(captureHintTimer);
+            captureHintTimer = setTimeout(() => {
+                hint.style.opacity = '0';
+            }, 2200);
+        }
+
+        function exitPureCaptureMode() {
+            if (captureHintTimer) clearTimeout(captureHintTimer);
+            document.getElementById('ss-control-bar').classList.remove('hidden');
+            document.getElementById('ss-tap-restore-layer').classList.add('hidden');
+        }
+
+        function fitTextsToCard() {
+            const overlay = document.getElementById('screenshot-overlay');
+            if (!overlay || overlay.classList.contains('hidden')) return;
+
+            const boxes = overlay.querySelectorAll('.ss-fit-box');
+            boxes.forEach(box => {
+                const item = box.querySelector('.ss-fit-item');
+                if (!item) return;
+
+                item.style.fontSize = '';
+                item.style.letterSpacing = '';
+                item.style.whiteSpace = 'nowrap';
+
+                const maxAllowedWidth = Math.floor(box.getBoundingClientRect().width);
+                if (maxAllowedWidth <= 0) return;
+
+                let currentSize = parseFloat(window.getComputedStyle(item).fontSize) || 10.5;
+                const minSize = 1.0;
+
+                while ((item.scrollWidth > maxAllowedWidth || item.getBoundingClientRect().width > maxAllowedWidth) && currentSize > minSize) {
+                    currentSize = Math.max(minSize, Number((currentSize - 0.2).toFixed(2)));
+                    item.style.fontSize = currentSize + 'px';
+                }
+
+                if (item.scrollWidth > maxAllowedWidth || item.getBoundingClientRect().width > maxAllowedWidth) {
+                    item.style.letterSpacing = '-0.04em';
+                }
+                if (item.scrollWidth > maxAllowedWidth || item.getBoundingClientRect().width > maxAllowedWidth) {
+                    item.style.letterSpacing = '-0.07em';
+                }
+            });
+        }
+
+        function renderScreenshotView() {
+            const ev = appState.event;
+            const teamName = ev.teamName || 'あざみ野FC';
+            const fmtLabel = ev.formatType === 'halves' ? `${ev.minutes}分ハーフ` : `${ev.minutes}分1本`;
+
+            // 密度ボタンのアクティブ状態更新
+            ['spacious', 'normal', 'compact', 'ultra'].forEach(m => {
+                const btn = document.getElementById(`ss-density-${m}`);
+                if (!btn) return;
+                if (m === screenshotDensityMode) {
+                    btn.className = 'px-1.5 py-0.5 rounded-md bg-afc-gold text-afc-navy font-black transition';
+                } else {
+                    btn.className = 'px-1.5 py-0.5 rounded-md text-afc-gold/80 hover:text-white transition';
+                }
+            });
+
+            // 枚数選択ボタンのアクティブ状態更新
+            ['auto', '1', '2', '3'].forEach(s => {
+                const btn = document.getElementById(`ss-split-${s}`);
+                if (!btn) return;
+                if (s === screenshotSplitMode) {
+                    btn.className = 'px-2 py-0.5 rounded-md bg-afc-pink text-white font-black transition';
+                } else {
+                    btn.className = 'px-2 py-0.5 rounded-md bg-afc-navyDark text-afc-gold/80 hover:text-white transition';
+                }
+            });
+
+            // 実効ページ数と対象試合スライス計算
+            const allMatches = appState.matches;
+            const totalPages = getEffectiveTotalPages();
+            if (screenshotCurrentPage > totalPages) screenshotCurrentPage = totalPages;
+            if (screenshotCurrentPage < 1) screenshotCurrentPage = 1;
+
+            const perPage = Math.ceil(allMatches.length / totalPages);
+            const startIdx = (screenshotCurrentPage - 1) * perPage;
+            const endIdx = Math.min(startIdx + perPage, allMatches.length);
+            const visibleMatches = allMatches.slice(startIdx, endIdx);
+
+            // ページ切替ナビバーの描画（2枚以上のとき表示）
+            const pageNavBar = document.getElementById('ss-page-nav-bar');
+            if (totalPages > 1) {
+                pageNavBar.classList.remove('hidden');
+                let navHtml = '';
+                for (let p = 1; p <= totalPages; p++) {
+                    const activeClass = p === screenshotCurrentPage
+                        ? 'bg-afc-gold text-afc-navy font-black shadow-2xs'
+                        : 'bg-afc-navy text-afc-gold/80 hover:text-white font-bold border border-afc-gold/30';
+                    navHtml += `
+                        <button type="button" onclick="setScreenshotCurrentPage(${p})" class="px-3 py-0.5 rounded-md text-[10px] transition ${activeClass}">
+                            ${p} / ${totalPages}枚目
+                        </button>
+                    `;
+                }
+                pageNavBar.innerHTML = navHtml;
+            } else {
+                pageNavBar.classList.add('hidden');
+            }
+
+            // ヘッダー情報反映
+            document.getElementById('ss-date').textContent = ev.date || '';
+            const venueEl = document.getElementById('ss-venue');
+            if (ev.venue && ev.venue.trim()) {
+                venueEl.textContent = `＠${ev.venue.trim()}`;
+                venueEl.classList.remove('hidden');
+            } else {
+                venueEl.classList.add('hidden');
+            }
+            document.getElementById('ss-format').textContent = `${ev.playerCount || '8人制'}・${fmtLabel}`;
+
+            const pageBadgeEl = document.getElementById('ss-page-badge');
+            if (totalPages > 1) {
+                pageBadgeEl.textContent = `${screenshotCurrentPage} / ${totalPages}`;
+                pageBadgeEl.classList.remove('hidden');
+            } else {
+                pageBadgeEl.classList.add('hidden');
+            }
+
+            document.getElementById('ss-title').textContent = ev.title || '試合結果まとめ';
+            document.getElementById('ss-team-subtitle').textContent = `${teamName} 試合結果レポート${totalPages > 1 ? `（${screenshotCurrentPage}/${totalPages}枚目）` : ''}`;
+
+            // 全試合の通算戦績集計
+            const rec = calcMatchesRecord(allMatches);
+            document.getElementById('ss-record-pill').textContent = `${rec.wins}勝${rec.draws}分${rec.losses}敗 (得${rec.gf}/失${rec.ga})`;
+
+            const rankBadge = document.getElementById('ss-final-rank-badge');
+            if (ev.finalResult && ev.finalResult.trim()) {
+                rankBadge.textContent = `🏆 ${ev.finalResult.trim()}`;
+                rankBadge.classList.remove('hidden');
+            } else {
+                rankBadge.classList.add('hidden');
+            }
+
+            // 密度プリセット
+            const stylePresets = {
+                spacious: {
+                    listGap: 'gap-2',
+                    cardPad: 'px-3 py-2',
+                    metaText: 'text-[10px]',
+                    teamText: 'text-xs',
+                    scoreText: 'text-2xl',
+                    subScoreText: 'text-[10px]',
+                    detailText: 'text-[11px]',
+                    rowGap: 'space-y-0.5',
+                    detailTopPad: 'mt-1.5 pt-1.5',
+                    badgePad: 'px-1.5 py-0.5 text-[9px]',
+                    goalCols: 'grid-cols-[3.8rem_1.9rem_minmax(0,1fr)]',
+                    gkColsSingle: 'grid-cols-[2.2rem_1.9rem_minmax(0,1fr)]',
+                    gkColsHalves: 'grid-cols-[3.1rem_1.9rem_minmax(0,1fr)]'
+                },
+                normal: {
+                    listGap: 'gap-1.5',
+                    cardPad: 'px-2.5 py-1.5',
+                    metaText: 'text-[10px]',
+                    teamText: 'text-xs',
+                    scoreText: 'text-xl',
+                    subScoreText: 'text-[10px]',
+                    detailText: 'text-[10px]',
+                    rowGap: 'space-y-0.5',
+                    detailTopPad: 'mt-1 pt-1',
+                    badgePad: 'px-1.5 py-0.5 text-[9px]',
+                    goalCols: 'grid-cols-[3.5rem_1.8rem_minmax(0,1fr)]',
+                    gkColsSingle: 'grid-cols-[2.1rem_1.8rem_minmax(0,1fr)]',
+                    gkColsHalves: 'grid-cols-[2.9rem_1.8rem_minmax(0,1fr)]'
+                },
+                compact: {
+                    listGap: 'gap-1',
+                    cardPad: 'px-2.5 py-1.5',
+                    metaText: 'text-[9px]',
+                    teamText: 'text-[11px]',
+                    scoreText: 'text-lg',
+                    subScoreText: 'text-[9px]',
+                    detailText: 'text-[9.5px]',
+                    rowGap: 'space-y-0.5',
+                    detailTopPad: 'mt-1 pt-1',
+                    badgePad: 'px-1.5 py-0.2 text-[8px]',
+                    goalCols: 'grid-cols-[3.2rem_1.7rem_minmax(0,1fr)]',
+                    gkColsSingle: 'grid-cols-[2.0rem_1.7rem_minmax(0,1fr)]',
+                    gkColsHalves: 'grid-cols-[2.7rem_1.7rem_minmax(0,1fr)]'
+                },
+                ultra: {
+                    listGap: 'gap-1',
+                    cardPad: 'px-2 py-1',
+                    metaText: 'text-[8px]',
+                    teamText: 'text-[10px]',
+                    scoreText: 'text-base',
+                    subScoreText: 'text-[8px]',
+                    detailText: 'text-[8.5px]',
+                    rowGap: 'space-y-0',
+                    detailTopPad: 'mt-0.5 pt-0.5',
+                    badgePad: 'px-1 py-0 text-[8px]',
+                    goalCols: 'grid-cols-[3.0rem_1.6rem_minmax(0,1fr)]',
+                    gkColsSingle: 'grid-cols-[1.9rem_1.6rem_minmax(0,1fr)]',
+                    gkColsHalves: 'grid-cols-[2.5rem_1.6rem_minmax(0,1fr)]'
+                }
+            };
+            const st = stylePresets[screenshotDensityMode] || stylePresets.spacious;
+
+            const listEl = document.getElementById('ss-matches-list');
+            listEl.className = `flex-1 min-h-0 flex flex-col justify-evenly ${st.listGap} my-1 overflow-hidden`;
+
+            const getPlayerObj = (id) => {
+                if (!id) return null;
+                return appState.players.find(x => x.id === id) || null;
+            };
+
+            if (visibleMatches.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-afc-gold/70 py-8">このページに表示する試合データがありません</div>`;
+            } else {
+                listEl.innerHTML = visibleMatches.map(m => {
+                    const totals = getMatchTotals(m);
+                    const isHalves = m.formatType === 'halves';
+                    const played = totals.our > 0 || totals.opp > 0 || m.gk1st !== '' || m.gk2nd !== '' || (m.memo && m.memo.trim() !== '') || m.pkEnabled;
+
+                    // 勝敗バッジ
+                    let resultTag = `<span class="bg-slate-200 text-slate-600 font-extrabold rounded ${st.badgePad}">未</span>`;
+                    if (played) {
+                        if (totals.our > totals.opp || (totals.our === totals.opp && m.pkEnabled && m.ourPk > m.oppPk)) {
+                            resultTag = `<span class="bg-afc-pink text-white font-extrabold rounded ${st.badgePad}">勝</span>`;
+                        } else if (totals.our < totals.opp || (totals.our === totals.opp && m.pkEnabled && m.ourPk < m.oppPk)) {
+                            resultTag = `<span class="bg-afc-navy text-white font-extrabold rounded ${st.badgePad}">敗</span>`;
+                        } else {
+                            resultTag = `<span class="bg-afc-gold text-afc-navy font-extrabold rounded ${st.badgePad}">分</span>`;
+                        }
+                    }
+
+                    const oppName = (m.opponent && m.opponent.trim()) ? m.opponent.trim() : '◯◯';
+                    const timeCourt = [m.time, m.court].filter(Boolean).join(' ');
+
+                    // 前後半内訳 & PK
+                    let subScoreParts = [];
+                    if (isHalves) {
+                        subScoreParts.push(`前${m.ourFirstHalf || 0}-${m.oppFirstHalf || 0}/後${m.ourSecondHalf || 0}-${m.oppSecondHalf || 0}`);
+                    }
+                    if (m.pkEnabled) {
+                        subScoreParts.push(`PK ${m.ourPk}-${m.oppPk}`);
+                    }
+                    const subScoreStr = subScoreParts.length > 0
+                        ? `<span class="${st.subScoreText} font-bold text-slate-500 ml-1 tabular-nums">(${subScoreParts.join(' ')})</span>`
+                        : '';
+
+                    // 左列：得点者リスト（[⚽ 区分/時間] [#背番号] [選手名] の縦揃えグリッド）
+                    const leftGoalsHtml = m.goals.length > 0
+                        ? `<div class="${st.rowGap} w-full">
+                            ${m.goals.map(g => {
+                                const pPrefix = g.period ? `${g.period}` : '';
+                                const minStr = g.minute ? `${g.minute}分` : '--分';
+                                const timeLabel = `${pPrefix}${minStr}`;
+                                const numLabel = g.playerId === 'OTHER' ? 'OG' : `#${g.playerNumber}`;
+                                const nameLabel = g.playerId === 'OTHER' ? 'その他/OG' : g.playerName;
+                                return `
+                                    <div class="grid ${st.goalCols} items-center gap-1 ${st.detailText} font-extrabold text-afc-navy leading-snug w-full">
+                                        <span class="inline-flex items-center gap-0.5 text-afc-pink font-extrabold tabular-nums whitespace-nowrap overflow-hidden">
+                                            <span>⚽</span>
+                                            <span>${escapeHtml(timeLabel)}</span>
+                                        </span>
+                                        <span class="text-center bg-afc-navy text-afc-gold rounded px-0.5 py-0.2 font-extrabold tabular-nums whitespace-nowrap">
+                                            ${escapeHtml(numLabel)}
+                                        </span>
+                                        <div class="ss-fit-box w-full min-w-0 overflow-hidden text-left">
+                                            <span class="ss-fit-item inline-block whitespace-nowrap font-extrabold text-afc-navy">${escapeHtml(nameLabel)}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>`
+                        : '';
+
+                    // 右列（右上配置・枠線や背景ボックスなし）：GKリスト（[🧤 区分] [#背番号] [選手名]）
+                    const gkColsClass = isHalves ? st.gkColsHalves : st.gkColsSingle;
+                    const gkRows = [];
+                    if (isHalves) {
+                        const p1 = getPlayerObj(m.gk1st);
+                        const p2 = getPlayerObj(m.gk2nd);
+                        if (p1) gkRows.push({ label: '前半', player: p1 });
+                        if (p2) gkRows.push({ label: '後半', player: p2 });
+                    } else {
+                        const p1 = getPlayerObj(m.gk1st);
+                        if (p1) gkRows.push({ label: 'GK', player: p1 });
+                    }
+
+                    const rightGkHtml = gkRows.length > 0
+                        ? `<div class="${st.rowGap} w-full">
+                            ${gkRows.map(r => `
+                                <div class="grid ${gkColsClass} items-center gap-1 ${st.detailText} font-extrabold text-afc-navy leading-snug w-full">
+                                    <span class="inline-flex items-center gap-0.5 text-afc-navy font-extrabold whitespace-nowrap">
+                                        <span>🧤</span>
+                                        <span>${escapeHtml(r.label)}</span>
+                                    </span>
+                                    <span class="text-center bg-afc-gold text-afc-navy rounded px-0.5 py-0.2 font-extrabold tabular-nums whitespace-nowrap">
+                                        #${escapeHtml(r.player.number)}
+                                    </span>
+                                    <div class="ss-fit-box w-full min-w-0 overflow-hidden text-left">
+                                        <span class="ss-fit-item inline-block whitespace-nowrap font-extrabold text-afc-navy">${escapeHtml(r.player.name)}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>`
+                        : '';
+
+                    const hasColumns = Boolean(leftGoalsHtml || rightGkHtml);
+                    const columnsSectionHtml = hasColumns ? `
+                        <div class="grid ${leftGoalsHtml && rightGkHtml ? 'grid-cols-[1.15fr_0.85fr]' : 'grid-cols-1'} items-start gap-2 w-full">
+                            ${leftGoalsHtml ? `<div class="min-w-0 w-full">${leftGoalsHtml}</div>` : ''}
+                            ${rightGkHtml ? `<div class="min-w-0 w-full self-start">${rightGkHtml}</div>` : ''}
+                        </div>
+                    ` : '';
+
+                    const memoFullRowHtml = (m.memo && m.memo.trim()) ? `
+                        <div class="ss-fit-box w-full min-w-0 overflow-hidden leading-tight text-left">
+                            <span class="ss-fit-item inline-block whitespace-nowrap text-slate-600 font-bold ${st.detailText}">📝 ${escapeHtml(m.memo.trim())}</span>
+                        </div>
+                    ` : '';
+
+                    const hasDetailSection = Boolean(hasColumns || memoFullRowHtml);
+
+                    return `
+                        <div class="bg-white text-afc-navy rounded-xl ${st.cardPad} border-l-4 border-afc-gold shadow-xs flex-1 min-h-0 flex flex-col justify-between">
+                            <!-- 上段：試合ラベル・スコア（横並び）・対戦相手 -->
+                            <div class="flex items-center justify-between gap-1.5 leading-tight shrink-0">
+                                <div class="flex items-center gap-1 min-w-0 shrink-0">
+                                    ${resultTag}
+                                    <span class="bg-afc-navy text-afc-gold font-extrabold px-1.5 py-0.5 rounded ${st.metaText} leading-none">${escapeHtml(m.badge)}</span>
+                                    ${timeCourt ? `<span class="text-slate-500 font-bold ${st.metaText} tabular-nums">${escapeHtml(timeCourt)}</span>` : ''}
+                                </div>
+
+                                <!-- 中央：横並びスコア -->
+                                <div class="flex items-baseline justify-center shrink-0">
+                                    <span class="${st.scoreText} font-black text-afc-pink tabular-nums leading-none">${totals.our}</span>
+                                    <span class="mx-1 font-black text-slate-400 text-xs">-</span>
+                                    <span class="${st.scoreText} font-black text-afc-navy tabular-nums leading-none">${totals.opp}</span>
+                                    ${subScoreStr}
+                                </div>
+
+                                <!-- 右：対戦相手（枠幅自動フィット対象） -->
+                                <div class="ss-fit-box min-w-0 flex-1 overflow-hidden text-right">
+                                    <span class="ss-fit-item inline-block whitespace-nowrap font-extrabold ${st.teamText} text-afc-navy"><span class="text-slate-400 font-bold text-[9px] mr-0.5">vs</span>${escapeHtml(oppName)}</span>
+                                </div>
+                            </div>
+
+                            <!-- 下段：左列＝得点者縦リスト ／ 右上列＝GK縦リスト（枠なし） ＋ メモ行 -->
+                            ${hasDetailSection ? `
+                                <div class="${st.detailTopPad} border-t border-slate-100 flex-1 min-h-0 flex flex-col justify-center gap-1 w-full">
+                                    ${columnsSectionHtml}
+                                    ${memoFullRowHtml}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // ポスター下部：本日の個人得点＆GK出場回数サマリー（全試合合算）
+            const goalCounts = {};
+            const gkCounts = {};
+            allMatches.forEach(m => {
+                m.goals.forEach(g => {
+                    if (g.playerId && g.playerId !== 'OTHER') {
+                        const key = `#${g.playerNumber} ${g.playerName}`;
+                        goalCounts[key] = (goalCounts[key] || 0) + 1;
+                    }
+                });
+                if (m.formatType === 'halves') {
+                    [m.gk1st, m.gk2nd].forEach(gkId => {
+                        if (gkId) {
+                            const p = appState.players.find(x => x.id === gkId);
+                            if (p) {
+                                const key = `#${p.number} ${p.name}`;
+                                gkCounts[key] = (gkCounts[key] || 0) + 0.5;
+                            }
+                        }
+                    });
+                } else if (m.gk1st) {
+                    const p = appState.players.find(x => x.id === m.gk1st);
+                    if (p) {
+                        const key = `#${p.number} ${p.name}`;
+                        gkCounts[key] = (gkCounts[key] || 0) + 1;
+                    }
+                }
+            });
+
+            const sortedScorers = Object.entries(goalCounts).sort((a, b) => b[1] - a[1]);
+            const sortedGks = Object.entries(gkCounts).sort((a, b) => b[1] - a[1]);
+
+            document.getElementById('ss-scorers-summary').innerHTML = sortedScorers.length > 0
+                ? `<span class="ss-fit-item inline-block whitespace-nowrap"><span class="text-afc-pink font-extrabold mr-1">⚽得点:</span>${sortedScorers.map(([name, c]) => `${escapeHtml(name)}(${c})`).join(' ')}</span>`
+                : `<span class="ss-fit-item inline-block whitespace-nowrap"><span class="text-afc-pink font-extrabold mr-1">⚽得点:</span><span class="text-slate-300">記録なし</span></span>`;
+
+            document.getElementById('ss-gk-summary').innerHTML = sortedGks.length > 0
+                ? `<span class="ss-fit-item inline-block whitespace-nowrap"><span class="font-extrabold mr-1">🧤GK:</span><span class="text-white">${sortedGks.map(([name, c]) => `${escapeHtml(name)}(${Number.isInteger(c) ? c : c.toFixed(1)})`).join(' ')}</span></span>`
+                : `<span class="ss-fit-item inline-block whitespace-nowrap"><span class="font-extrabold mr-1">🧤GK:</span><span class="text-slate-300">-</span></span>`;
+
+            // DOM描画完了後に親コンテナの getBoundingClientRect().width を基準として最小 1.0px まで自動縮小フィット
+            requestAnimationFrame(() => {
+                fitTextsToCard();
+                setTimeout(fitTextsToCard, 50);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            fitHeaderTitle();
+            if (!document.getElementById('screenshot-overlay').classList.contains('hidden')) {
+                fitTextsToCard();
+            }
+        });
+
+        window.onload = function() {
+            loadState();
+            bindPresetModalButtons();
+            renderAll();
+            refreshIcons();
+        };
+    </script>
+</body>
+</html>
